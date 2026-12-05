@@ -1,0 +1,11 @@
+# Run queue = WINNING_PLAN.md §5 M2.8 (ablation row × seed). Row order = table order.
+# Exp names must match train/configs/<exp>.yaml (Ayoub). Edit freely; finished runs are skipped.
+rows:
+  - exp: R0_baseline
+    seeds: [0, 1, 2]
+  - exp: R1_nadir
+    seeds: [0, 1, 2]
+  - exp: R2_fmcp
+    seeds: [0, 1, 2]
+  - exp: R3_distill
+    seeds: [0, 1, 2, 3, 4]
