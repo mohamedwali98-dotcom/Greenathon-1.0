@@ -1,0 +1,16 @@
+# Python 3.12 (py -3.12 -m venv .venv). Install in this order, then force protobuf back up:
+#   .venv/Scripts/python -m pip install -r deploy/requirements.txt
+#   .venv/Scripts/python -m pip install "protobuf>=6.31.1,<7"   # TF 2.19 pins <6, onnx 1.22 needs >=6.31 (Ultralytics does the same)
+# pip then warns that tensorflow wants protobuf<6: expected, the export works.
+ultralytics==8.4.227
+numpy==2.1.3
+tensorflow==2.19.0
+tf_keras==2.19.0
+onnx==1.22.0
+onnx2tf==1.28.8
+sng4onnx==2.0.1
+onnx_graphsurgeon>=0.3.26
+onnxslim
+onnxruntime
+ai-edge-litert>=1.2.0
+pytest

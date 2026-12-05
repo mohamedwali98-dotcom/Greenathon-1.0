@@ -1,0 +1,6 @@
+[
+  {"image_id": 1, "category_id": 6, "score": 0.9, "area": 10000, "bbox": [10, 10, 100, 100]},
+  {"image_id": 1, "category_id": 3, "score": 0.8, "bbox": [200, 200, 20, 50]},
+  {"image_id": 2, "category_id": 0, "score": 0.9, "area": 500},
+  {"image_id": 2, "category_id": 1, "score": 0.7, "area": 2000}
+]

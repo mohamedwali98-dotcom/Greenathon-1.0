@@ -248,6 +248,8 @@ eval/      evaluate.py · miou.py · stats.py · check_submission.py · predict_
 agent/     n8n_workflow.json · agent.py · make_ablation.py · pareto.py        (M3)
 deploy/    export.py · bench_pi.py · temp_logger.py · energy.py               (M3)
 sim/       make_world.py · fly_mission.py · litter_map.py                     (M3)
+llm/       ingest.py · vdb.py · priority.py · report.py (qwen3:4b, RAG)       (M3)
+sim_gazebo/ worlds · models · controller (PID) · tools                     (M3)
 results/   <exp>_s<seed>.json · seeds_test.csv · ablation.csv · pareto.csv
 figures/   tables/   params_versions/   report/   pitch/
 ```
@@ -393,6 +395,18 @@ figures/   tables/   params_versions/   report/   pitch/
 **M3.9 Final board run (07:00–08:30)** — final NCNN model, full bench, energy, soak, demo script; freeze at 08:30.
 
 **M3.11 n8n agent (23:00–01:00, then runs all night)** → P6 (10 pts) — see §2.7. Build the n8n workflow that drives M2's `run_exp.py` queue, `make_ablation.py` and `pareto.py` (Appendix A `pareto_mask`), feed it the Pi numbers in the morning, export `agent/n8n_workflow.json` + `agent/workflow_diagram.png`. Cut line 00:30 → Python `agent/agent.py`.
+
+**M3.12 Local LLM litter report — RAG + vector DB (background session, any time; uses `sim/` output)** → P7 demo/impact (SDG 14/15)
+- [ ] `ollama pull qwen3:4b`; everything runs locally (no cloud API).
+- [ ] Ingest the drone's detections (one record per object: class, confidence, mask area, lat/lon, zone, frame, timestamp — the `sim/` litter-map output now, real flights later), compute the statistics in Python (count and density per class per zone, total area, trend between flights) and a **cleaning-priority score** per zone (deterministic formula: hazard weight of the class × density × area × proximity to the water line).
+- [ ] Embed the detections and a small knowledge base (class hazard notes, cleanup guidelines, SDG 14/15 context) into a local vector DB; RAG retrieves context for the zone being reported.
+- [ ] `qwen3:4b` writes the report (summary, per-zone statistics table, ranked cleaning priorities with reasons). Every number in the report comes from the computed statistics, never from the LLM; a check fails the report if it quotes a number that isn't in the stats.
+- Output: `llm/` code + `results/llm_report.md`. Cut line: if the LLM step fails, ship the statistics + priority table alone.
+
+**M3.13 Gazebo PID flight simulation of our drone (background session; off the critical path)** → pitch demo + bonus realism
+- [ ] Start from the CAO 14.0 stack (`D:/Projects 2026/CAO 14.0/DJI Matrice 400/gazebo_sim`: Gazebo Harmonic in WSL Ubuntu-24.04, cascaded PID, wind and gusts, tuner window, auto-tune) and port it to **our** airframe (`Cad/3D modeling/Assem2` part STLs, CFRP mass, drag from `Cad/Aero dynamic resictance/`).
+- [ ] Improvements over CAO 14.0: fly the `sim/` lawnmower survey plan as waypoints (not only step tests), a nadir camera that records frames along the path, PID anti-windup + feed-forward, wind from our CFD drag, a metrics script (path-tracking error, altitude hold inside the 3–7 m band, ground speed ≤ 2 m/s, energy estimate per m²).
+- Output: `sim_gazebo/` + `results/gazebo_*.csv` + `figures/gazebo_*.png` + a short screen recording for the pitch. Cut line: if Gazebo does not fly by Sun 03:30, keep the plots from whatever runs and drop the live demo.
 
 **M3.10 Pitch and demo (09:00–12:45)** — deck (§6.4), demo video backup, A4 results card, jury slot (§6.5).
 

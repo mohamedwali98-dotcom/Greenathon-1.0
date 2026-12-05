@@ -97,6 +97,8 @@ eval/      Ayoub  — pycocotools eval, mIoU, stats, submission JSON
 agent/     Wali   — n8n agent, ablation builder, Pareto (P6)
 deploy/    Wali   — phone export, benchmark, power/thermal (P5)
 sim/       Wali   — simulated drone mission (bonus +10)
+llm/       Wali   — local qwen3:4b litter report, RAG + vector DB
+sim_gazebo/ Wali  — Gazebo PID flight sim of our drone
 results/   all    — one JSON per run + CSVs (source of every number)
 figures/   all    — report and pitch figures
 report/    Rayen  — report source + final PDF (≤ 10 pages)
