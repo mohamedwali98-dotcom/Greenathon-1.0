@@ -60,7 +60,8 @@ Defaults: 5 m altitude, 1.5 m/s, 60 % side overlap → footprint 6.43 × 4.82 m,
    waypoints; the controller gets position, velocity and acceleration references.
 2. **Nadir camera** in the SDF (`nadir_camera`, 1280 × 960, HFOV 65.5° = 28 mm lens on a 36 mm sensor like the Blender
    scene's `Cam_Drone_Nadir`, 2 Hz) over a beach world with ~80 litter items (bottles, cans, bags, styrofoam,
-   flip-flops) and distractors (rocks, driftwood, seaweed) on a tiled procedural sand texture.
+   flip-flops) and distractors (rocks, driftwood, seaweed) on a tiled procedural sand texture. A second
+   `chase_camera` (960 × 540, 8 Hz) behind the drone gives the pitch video.
 3. **Controller upgrades** (`fc/pid.py`, `fc/control.py`, unit-tested without Gazebo):
    integral clamping + back-calculation anti-windup (the back-calculation only bleeds the integral towards zero, so a
    saturated step cannot preload it with the opposite sign: that bug was found by the 6-DOF step test and fixed),
@@ -107,7 +108,39 @@ the control loop (wind arrows/camera follow run in `wind_viz.py`), respawn inste
 
 ## Results
 
-RESULTS_PLACEHOLDER
+One full survey per run (take-off, hold, 2 m step, transit, 5 lanes × 30 m at 5 m / 1.5 m/s, return, land;
+190 s), flown on 2026-12-05. "wind4" = 4 m/s mean blowing across the lanes, 1.6 m/s sinusoidal gust (5 s),
+0.6 m/s turbulence σ (gusts up to 7.3 m/s). Full table: `results/gazebo_metrics.csv`.
+
+| Metric | Gazebo calm | Gazebo wind4 | 6-DOF calm | 6-DOF wind4 |
+|---|---|---|---|---|
+| Cross-track RMS / max on the legs | 2.0 / 7.1 cm | 7.0 / 20.1 cm | 1.5 / 5.8 cm | 7.1 / 18.4 cm |
+| Altitude inside 3–7 m (survey) | 100 % (5.00 m ± 0.2 mm RMS) | 100 % | 100 % | 100 % (4.97–5.04 m) |
+| Ground speed max / mean (survey) | 1.58 / 1.24 m/s | 1.60 / 1.24 m/s | 1.55 / 1.24 m/s | 1.60 / 1.24 m/s |
+| Share of survey samples ≤ 2 m/s | 100 % | 100 % | 100 % | 100 % |
+| 2 m x-step: overshoot / 5 % settle / rise | 3.1 % / 2.7 s / 1.5 s | 4.0 % / 2.4 s / 1.5 s | 2.9 % / 2.3 s / 1.6 s | 3.3 % / 2.2 s / 1.5 s |
+| Hover rotor power | 23.6 W | 24.0 W | 23.7 W | 23.5 W |
+| Survey energy (rotor) per area | 6.36 J/m² | 6.46 J/m² | 6.35 J/m² | 6.30 J/m² |
+| Whole flight, electrical / battery share | 5.98 kJ / 17.3 % | 6.09 kJ / 17.6 % | 5.98 kJ / 17.3 % | 5.93 kJ / 17.1 % |
+| Endurance at survey power | 18.2 min | 18.0 min | 18.3 min | 18.4 min |
+
+Survey area 480 m² (30 m × (9.6 m between the outer lanes + 6.43 m swath)). Gazebo ran at a real-time factor of
+0.9 headless (0.8 with the chase camera). The ground-speed peak of 2.1 m/s at t ≈ 10 s is the deliberate raw
+2 m step test, outside the survey.
+
+Gazebo and the standalone 6-DOF agree within a few cm and a few % on every metric, which cross-checks both
+(the 6-DOF uses the quadratic CFD drag, Gazebo the linearised one). The 6-DOF step test also caught a real
+anti-windup bug (back-calculation preloading the integral with the wrong sign on a saturated step: the drone
+reached only 1.75 m of a 2 m step after 8 s); fixed and covered by `tests/test_pid.py`.
+
+Figures: `figures/gazebo_path.png` (top view with the camera swath), `gazebo_altitude.png`, `gazebo_speed.png`,
+`gazebo_crosstrack.png`, `gazebo_step.png`, `gazebo_power.png`, `gazebo_chase_view.png`, `gazebo_nadir_frame.png`.
+Drag check: `results/gazebo_wind_check.csv`. Logs: `results/gazebo_mission_log*.csv`, `results/gazebo_sixdof_log*.csv`.
+
+**Video for the pitch:** `media/survey_pitch.mp4` (48 s, 4× speed): chase camera on our drone over the beach,
+nadir camera inset, 3 m/s gusty wind. Made by `tools/make_video.ps1` from the camera frames
+(`run.ps1 -Mission` regenerates it in `out/`). A chase *sensor* is used instead of screen capture: Windows screen
+capture of the WSLg Gazebo window records black frames, and the sensor also works headless.
 
 ## Files
 
@@ -118,7 +151,8 @@ controller/    pid_tuner.py (Gazebo bridge + HTTP API :8765), tuner_window.py, w
 models/        greenathon_quad (generated SDF + CAD mesh), beach_sand (texture + tiled quad)
 worlds/        beach_survey.sdf (generated)
 missions/      survey.csv
-tools/         derive_airframe, make_sdf, make_mission, run_mission, run_sixdof, mission_metrics, autotune
+tools/         derive_airframe, make_sdf, make_mission, run_mission, run_sixdof, mission_metrics, make_video.ps1, autotune
 tests/         pytest, no Gazebo needed
-out/           camera frames + video (not committed)
+out/           camera frames + videos (not committed)
+media/         survey_pitch.mp4 (committed pitch video)
 ```

@@ -43,6 +43,18 @@ class FrameSaver:
         self.node = Node()
         self.node.subscribe(Odometry, f"/model/{MODEL}/odometry", self.on_odom)
         self.node.subscribe(Image, f"/{MODEL}/nadir_camera", self.on_image)
+        self.chase_dir, self.chase_n = os.path.join(out_dir, "..", os.path.basename(out_dir) + "_chase"), 0
+        if os.path.isdir(self.chase_dir):
+            shutil.rmtree(self.chase_dir)
+        os.makedirs(self.chase_dir)
+        self.node.subscribe(Image, f"/{MODEL}/chase_camera", self.on_chase)
+
+    def on_chase(self, msg):
+        """Chase-camera frames for the pitch video (whole flight)."""
+        from PIL import Image as PILImage
+        PILImage.frombytes("RGB", (msg.width, msg.height), msg.data).save(
+            os.path.join(self.chase_dir, f"chase_{self.chase_n:05d}.jpg"), quality=88)
+        self.chase_n += 1
 
     def on_odom(self, msg):
         p, q = msg.pose.position, msg.pose.orientation

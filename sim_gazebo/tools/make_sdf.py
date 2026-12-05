@@ -17,6 +17,7 @@ ROOT = os.path.join(HERE, "..")
 MODEL = "greenathon_quad"
 WORLD = "beach_survey"
 CAM = {"hfov": math.radians(65.5), "w": 1280, "h": 960, "rate": 2.0}   # 28 mm on 36 mm sensor, 4:3
+CHASE = {"hfov": math.radians(75), "w": 960, "h": 540, "rate": 8.0}
 
 
 def inertial(mass, ixx, iyy, izz, pose="0 0 0 0 0 0"):
@@ -75,6 +76,18 @@ def model_sdf(v):
           <horizontal_fov>{CAM["hfov"]:.4f}</horizontal_fov>
           <image><width>{CAM["w"]}</width><height>{CAM["h"]}</height><format>R8G8B8</format></image>
           <clip><near>0.05</near><far>200</far></clip>
+        </camera>
+      </sensor>
+      <!-- chase camera for the pitch video: behind-left, above, looking at the drone (moves with it) -->
+      <sensor name="chase_camera" type="camera">
+        <pose>-0.75 -0.75 0.50 0 0.42 0.785</pose>
+        <always_on>true</always_on>
+        <update_rate>{CHASE["rate"]}</update_rate>
+        <topic>/{MODEL}/chase_camera</topic>
+        <camera>
+          <horizontal_fov>{CHASE["hfov"]:.4f}</horizontal_fov>
+          <image><width>{CHASE["w"]}</width><height>{CHASE["h"]}</height><format>R8G8B8</format></image>
+          <clip><near>0.05</near><far>300</far></clip>
         </camera>
       </sensor>
     </link>

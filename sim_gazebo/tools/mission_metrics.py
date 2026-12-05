@@ -191,7 +191,7 @@ def plots(runs, plan, wps, fig_dir):
     ax.set_ylabel("ground speed [m/s]")
     ax.set_ylim(0, 2.6)
     ax.set_title("Ground speed (0.2 s moving average; spike near 10 s = raw 2 m step test)", loc="left")
-    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.93), ncols=3)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncols=5)
     save(fig, "speed")
 
     # 4. cross-track
