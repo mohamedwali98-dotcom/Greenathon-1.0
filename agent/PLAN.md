@@ -35,10 +35,10 @@
 
 ### Task 3: `agent/agent.py`
 - Consumes: Tasks 1–2 CLIs (`main(argv)`).
-- Produces: `load_queue(path) -> list[(exp, seed)]` from `agent/queue.yaml` (`rows: [{exp, seeds}]`); `run_queue(queue, results_dir, cmd_template, log_path)`; CLI `--queue --results --cmd "python train/run_exp.py --exp {exp} --seed {seed}" --skip-pareto`.
+- Produces: `load_queue(path) -> list[(exp, seed)]` from `agent/queue.yaml` (`rows: [{exp, seeds}]`); `run_queue(queue, results_dir, cmd_template, log_path)`; CLI `--queue --results --cmd "python train/run_exp.py --exp {exp} --seed {seed}" --no-post`.
 - Log: JSON lines in `agent/logs/agent_log.jsonl` (`exp, seed, cmd, start, end, seconds, exit_code, status`).
 - Tests: fake command writes the JSON → status `ok`; existing JSON → `skipped`; failing command → `failed` and queue continues; then ablation CSV exists.
 
 ### Task 4: `agent/n8n_workflow.json` + `agent/README.md`
-- Manual + Schedule trigger → Execute Command `agent.py --skip-post` → `make_ablation.py` → `pareto.py`. Test: JSON parses and every connection names an existing node.
+- Manual + Schedule trigger → Execute Command `agent.py --no-post` → `make_ablation.py` → `pareto.py`. Test: JSON parses and every connection names an existing node.
 - README: how to run, result-JSON contract for Ayoub, phone-CSV contract for deploy, n8n import/screenshot steps.

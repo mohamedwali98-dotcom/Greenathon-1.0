@@ -92,6 +92,7 @@ def plot(points, path):
     for p in points:
         label = p["exp"] + (f" ({p['variant']})" if p["variant"] else "")
         ax.annotate(label, (p["p50_ms"], p["acc"]), textcoords="offset points", xytext=(6, 4), fontsize=7)
+    ax.margins(x=0.2, y=0.1)  # room for the point labels
     fig.colorbar(sc, ax=ax, label="Energy (J / image)")
     ax.set_xlabel("Phone latency p50 (ms)")
     ax.set_ylabel("Mask mAP50-95")

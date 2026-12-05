@@ -85,3 +85,26 @@ def test_main_returns_nonzero_when_a_run_failed(tmp_path, write_run):
     code = agent.main(["--queue", str(q), "--results", str(res), "--cmd", _cmd(res),
                        "--log", str(tmp_path / "log.jsonl"), "--no-post"])
     assert code == 1
+
+
+def test_main_does_nothing_while_another_agent_holds_the_lock(tmp_path, write_run):
+    res = write_run.dir
+    q = tmp_path / "queue.yaml"
+    q.write_text("rows:\n  - exp: R0_baseline\n    seeds: [0]\n")
+    log = tmp_path / "logs" / "agent_log.jsonl"
+    log.parent.mkdir()
+    (log.parent / "agent.lock").write_text("1234")
+    code = agent.main(["--queue", str(q), "--results", str(res), "--cmd", _cmd(res),
+                       "--log", str(log), "--no-post"])
+    assert code == 0
+    assert not (res / "R0_baseline_s0.json").exists()
+
+
+def test_main_releases_lock_after_run(tmp_path, write_run):
+    res = write_run.dir
+    q = tmp_path / "queue.yaml"
+    q.write_text("rows:\n  - exp: R0_baseline\n    seeds: [0]\n")
+    log = tmp_path / "logs" / "agent_log.jsonl"
+    agent.main(["--queue", str(q), "--results", str(res), "--cmd", _cmd(res), "--log", str(log), "--no-post"])
+    assert (res / "R0_baseline_s0.json").exists()
+    assert not (log.parent / "agent.lock").exists()

@@ -10,6 +10,7 @@ one JSON line per run to agent/logs/agent_log.jsonl.
 """
 import argparse
 import json
+import os
 import shlex
 import subprocess
 import sys
@@ -96,7 +97,18 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     queue = load_queue(a.queue)
-    records = run_queue(queue, a.results, a.cmd, a.log)
+    lock = Path(a.log).parent / "agent.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(lock, "x") as f:  # one agent at a time (n8n schedule may fire while runs train)
+            f.write(str(os.getpid()))
+    except FileExistsError:
+        print(f"[agent] another agent is running ({lock} exists; delete it if stale)", flush=True)
+        return 0
+    try:
+        records = run_queue(queue, a.results, a.cmd, a.log)
+    finally:
+        lock.unlink()
 
     if not a.no_post:
         order = list(dict.fromkeys(exp for exp, _ in queue))
