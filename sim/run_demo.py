@@ -65,6 +65,38 @@ def run_mission(world, cfg: MissionConfig, detector, name: str, radius: float, n
     return row, run
 
 
+def load_world_from_args(a):
+    """Real tiles (--images/--coco) or synthetic stand-ins (--synthetic N)."""
+    if a.images:
+        return build_world(a.images, a.coco, a.cols, a.world_gsd, a.max_images)
+    tmp = Path(tempfile.mkdtemp(prefix="sim_synth_"))
+    img_dir, coco = write_synthetic_dataset(tmp, n_images=a.synthetic, seed=a.seed)
+    return build_world(img_dir, coco, a.cols, a.world_gsd)
+
+
+def make_detector(a, world, cfg, seed):
+    if a.detector == "mock":
+        return GroundTruthDetector(world, cfg.cam, recall=a.recall, seed=seed,
+                                   latency_s=a.mock_latency_ms / 1000.0)
+    from detectors import UltralyticsDetector
+    return UltralyticsDetector(a.weights)
+
+
+def add_world_args(ap):
+    ap.add_argument("--images", help="test image folder (Rayen's data/); omit for synthetic tiles")
+    ap.add_argument("--coco", help="COCO JSON of those images")
+    ap.add_argument("--synthetic", type=int, default=32, help="number of synthetic tiles if no --images")
+    ap.add_argument("--max-images", type=int, default=32)
+    ap.add_argument("--cols", type=int, default=8)
+    ap.add_argument("--world-gsd", type=float, default=0.01, help="m/px of the source tiles")
+    ap.add_argument("--detector", choices=["mock", "ultralytics"], default="mock")
+    ap.add_argument("--weights", help="model for --detector ultralytics")
+    ap.add_argument("--recall", type=float, default=0.9, help="mock detector recall")
+    ap.add_argument("--mock-latency-ms", type=float, default=125.0,
+                    help="mock per-frame board latency (placeholder ~8 FPS until the phone is measured)")
+    ap.add_argument("--seed", type=int, default=0)
+
+
 def _frame_saver(out_dir: Path, cam):
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -82,38 +114,22 @@ def _frame_saver(out_dir: Path, cam):
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--images", help="test image folder (Rayen's data/); omit for synthetic tiles")
-    ap.add_argument("--coco", help="COCO JSON of those images")
-    ap.add_argument("--synthetic", type=int, default=32, help="number of synthetic tiles if no --images")
-    ap.add_argument("--max-images", type=int, default=32)
-    ap.add_argument("--cols", type=int, default=8)
-    ap.add_argument("--world-gsd", type=float, default=0.01, help="m/px of the source tiles")
     ap.add_argument("--altitudes", type=float, nargs="+", default=[3, 5, 7, 10])
     ap.add_argument("--swarm", type=int, default=3, help="drones in the swarm run (0 = skip)")
     ap.add_argument("--swarm-alt", type=float, default=5.0)
     ap.add_argument("--speed", type=float, default=2.0)
-    ap.add_argument("--detector", choices=["mock", "ultralytics"], default="mock")
-    ap.add_argument("--weights", help="model for --detector ultralytics")
-    ap.add_argument("--recall", type=float, default=0.9, help="mock detector recall")
-    ap.add_argument("--mock-latency-ms", type=float, default=125.0,
-                    help="mock per-frame board latency (placeholder ~8 FPS until the phone is measured)")
     ap.add_argument("--board-fps", type=float, help="measured board FPS (overrides detector latency)")
     ap.add_argument("--board-watts", type=float, default=4.0, help="board power, W (placeholder until measured)")
     ap.add_argument("--radius", type=float, default=1.5, help="de-dup and match radius, m")
     ap.add_argument("--zones", type=int, default=4)
-    ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--frames-dir", help="save annotated frames per run here (for the pitch video)")
     ap.add_argument("--csv", default=str(ROOT / "results" / "sim_mission.csv"))
     ap.add_argument("--zones-csv", default=str(ROOT / "results" / "sim_zone_density.csv"))
     ap.add_argument("--fig", default=str(ROOT / "figures" / "sim_litter_map.png"))
+    add_world_args(ap)
     a = ap.parse_args(argv)
 
-    if a.images:
-        world = build_world(a.images, a.coco, a.cols, a.world_gsd, a.max_images)
-    else:
-        tmp = Path(tempfile.mkdtemp(prefix="sim_synth_"))
-        img_dir, coco = write_synthetic_dataset(tmp, n_images=a.synthetic, seed=a.seed)
-        world = build_world(img_dir, coco, a.cols, a.world_gsd)
+    world = load_world_from_args(a)
     print(f"world {world.size_m[0]:.1f} x {world.size_m[1]:.1f} m, {len(world.objects)} objects, "
           f"anchor {world.lat0:.5f} N {world.lon0:.5f} E")
 
@@ -121,12 +137,7 @@ def main(argv=None) -> None:
     rows, runs = [], []
     for i, (alt, n) in enumerate(plans):
         cfg = MissionConfig(alt=alt, speed=a.speed, n_drones=n, seed=a.seed + i)
-        if a.detector == "mock":
-            det = GroundTruthDetector(world, cfg.cam, recall=a.recall, seed=a.seed + i,
-                                      latency_s=a.mock_latency_ms / 1000.0)
-        else:
-            from detectors import UltralyticsDetector
-            det = UltralyticsDetector(a.weights)
+        det = make_detector(a, world, cfg, a.seed + i)
         name = f"alt{alt:g}m_x{n}"
         saver = _frame_saver(Path(a.frames_dir) / name, cfg.cam) if a.frames_dir else None
         row, run = run_mission(world, cfg, det, name, a.radius, a.zones, a.board_fps, a.board_watts, saver)

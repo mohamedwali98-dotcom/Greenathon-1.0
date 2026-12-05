@@ -13,6 +13,9 @@ import numpy as np
 
 from geo import local_to_wgs84, pixel_to_local
 
+# Categorical colours in fixed order (one per class / drone), validated reference palette.
+PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+
 
 def match_label(label: str, classes: list[str]) -> int:
     """Class index by case-insensitive prefix either way ('Cardboar' -> 'Cardboard'); -1 if none."""
@@ -117,12 +120,15 @@ def plot_map(world, runs: list[dict], path, n_zones: int) -> None:
         log = run["log"]
         for d in sorted({r.drone for r in log.frames}):
             tr = np.array([[r.tel_pose.e, r.tel_pose.n] for r in log.frames if r.drone == d])
-            ax.plot(tr[:, 0], tr[:, 1], "-", lw=0.6, alpha=0.7, label=f"drone {d} (GPS track)")
+            ax.plot(tr[:, 0], tr[:, 1], "-", lw=0.7, alpha=0.6, color="#555555",
+                    label="GPS track" if d == 0 else None)
         ax.scatter([o["e"] for o in gt], [o["n"] for o in gt], s=40, facecolors="none",
                    edgecolors="black", lw=0.8, label="ground truth")
         pred = run["pred"]
-        ax.scatter([p["e"] for p in pred], [p["n"] for p in pred], s=14, marker="x",
-                   c=[p["cls"] for p in pred], cmap="tab10", vmin=0, vmax=9, label="detected (de-duplicated)")
+        for k, name in enumerate(world.classes):
+            pk = [p for p in pred if p["cls"] == k]
+            ax.scatter([p["e"] for p in pk], [p["n"] for p in pk], s=18, marker="x", lw=1.5,
+                       color=PALETTE[k % len(PALETTE)], label=f"map: {name}")
         for k in range(1, n_zones):
             ax.axvline(w_m * k / n_zones, color="white", ls="--", lw=0.8)
         m = run["match"]
@@ -131,7 +137,7 @@ def plot_map(world, runs: list[dict], path, n_zones: int) -> None:
                      f"mean loc. err {err:.2f} m", fontsize=9)
         ax.set_xlim(0, w_m), ax.set_ylim(-h_m, 0)
         ax.set_xlabel(f"East (m) from GCP {world.lat0:.5f} N {world.lon0:.5f} E"), ax.set_ylabel("North (m)")
-        ax.legend(fontsize=6, loc="lower right")
+        ax.legend(fontsize=6, loc="lower right", ncol=2)
     for ax in list(axes.flat)[len(runs):]:
         ax.axis("off")
     fig.tight_layout()

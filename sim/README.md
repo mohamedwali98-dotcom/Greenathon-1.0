@@ -13,6 +13,8 @@ sim/.venv/Scripts/python -m pytest -q sim/tests          # geometry + pipeline t
 sim/.venv/Scripts/python sim/run_demo.py                 # mock mission on synthetic tiles
 ```
 
+Report figures: `sim/.venv/Scripts/python sim/make_figures.py` → `figures/sim_*.png` (captions and commands in `figures/sim_CAPTIONS.md`). Same `--images/--coco/--detector` options as `run_demo.py`.
+
 Outputs: `results/sim_mission.csv` (one row per run), `results/sim_zone_density.csv` (items / 100 m² per class per zone, GT vs map), `figures/sim_litter_map.png`.
 
 Default runs: 3, 5, 7 m (training band) + 10 m (altitude effect), 1 drone each, then a 3-drone swarm at 5 m.
