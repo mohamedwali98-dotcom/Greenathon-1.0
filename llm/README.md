@@ -100,3 +100,10 @@ Real flights: export the model's COCO predictions (`eval/` / `deploy/` output) a
 
 - `qwen3:4b` on Ollama is the thinking model: `llm/ollama.py` sends `think: true` so Ollama returns the reasoning in a separate field, which is dropped. With `think: false` the reasoning leaks into the answer. Temperature 0 and seed 0 make reruns give the same text.
 - End-to-end on the fixture takes about 1.5 min on this laptop (4 LLM calls).
+
+## Figures for the report
+
+```powershell
+llm/.venv/Scripts/python -m llm.make_figures --detections llm/tests/data/detections.csv --report results/llm_report.md
+```
+Writes `figures/llm_*.png` and `figures/llm_CAPTIONS.md` (caption + command per image). Run `llm.report` first; the figures read its output and recompute the stats, with no LLM call.
