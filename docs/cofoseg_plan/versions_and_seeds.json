@@ -1,0 +1,36 @@
+{
+  "project": "CoFoSeg-Guard — GREENATHON 1.0 Challenge 2 (Coastal-FoundationSeg)",
+  "team_name": "CoFoSegGuard",
+  "seeds": [42, 123, 2026, 7, 99],
+  "primary_seeds_required": [42, 123, 2026],
+  "input_resolution": [640, 640],
+  "dataset": {
+    "name": "TUN-MED-MAR-UAV-LITTER",
+    "doi": "10.5281/zenodo.21965497",
+    "classes": ["Cardboard", "Fabrics", "Glass", "Metal", "Other", "Plastic", "Wood"],
+    "external_generalization_dataset": {
+      "name": "BePLi Dataset v2",
+      "doi": "10.17882/96963",
+      "usage": "Zero-shot cross-domain generalization test only (never used for test leakage)"
+    }
+  },
+  "hardware": {
+    "training_cloud": "Google Colab Pro (NVIDIA L4 24GB / A100 40GB)",
+    "local_workstation_1": "Laptop RTX 4050 6GB VRAM",
+    "local_workstation_2": "Laptop RTX 3050 6GB VRAM",
+    "embedded_board": {
+      "category": "Smartphone (local execution)",
+      "device": "Xiaomi Redmi Note 14 Pro+",
+      "soc": "Qualcomm Snapdragon 7s Gen 3 (4nm, Adreno 710 GPU, Hexagon NPU)",
+      "ram_gb": 12,
+      "formats_benchmarked": ["ONNX", "TFLite FP16", "TFLite INT8", "NCNN"],
+      "rubric_level1_fps": 10.0,
+      "rubric_max_p95_ms": 150.0
+    }
+  },
+  "ensit_published_benchmarks_single_seed0": {
+    "YOLOv8n-seg": {"mask_mAP50_95": 85.9, "mask_mAP50": 98.8, "box_mAP50_95": 93.8},
+    "YOLO11n-seg": {"mask_mAP50_95": 87.0, "mask_mAP50": 99.3, "box_mAP50_95": 95.0},
+    "YOLO26n-seg": {"mask_mAP50_95": 84.6, "mask_mAP50": 98.6, "box_mAP50_95": 91.7}
+  }
+}

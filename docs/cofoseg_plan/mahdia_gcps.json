@@ -1,0 +1,35 @@
+{
+  "region": "Mahdia Governorate, Tunisia (Mediterranean Coast)",
+  "dataset_doi": "10.5281/zenodo.21965497",
+  "flight_protocols": {
+    "close_inspection": {
+      "altitude_m": [3, 7],
+      "gsd_cm_per_px_at_5m": 0.14,
+      "speed_ms": 1.5
+    },
+    "automatic_mapping": {
+      "altitude_m": [15, 25],
+      "gsd_cm_per_px_at_20m": 0.55,
+      "overlap_ratio": 0.5,
+      "speed_ms": 3.5
+    }
+  },
+  "gcps": [
+    {"id": "GHD-GCP01", "zone": "Ghdhabna, Mahdia", "lat": 35.30010, "lon": 11.06350, "terrain": "yellow_sand_posidonia"},
+    {"id": "GHD-GCP02", "zone": "Ghdhabna, Mahdia", "lat": 35.29780, "lon": 11.06520, "terrain": "yellow_sand_posidonia"},
+    {"id": "GHD-GCP03", "zone": "Ghdhabna, Mahdia", "lat": 35.29550, "lon": 11.06700, "terrain": "hybrid_posidonia"},
+    {"id": "MHT-GCP01", "zone": "Tourist zone, Mahdia", "lat": 35.52100, "lon": 11.04500, "terrain": "white_sand"},
+    {"id": "MHT-GCP02", "zone": "Tourist zone, Mahdia", "lat": 35.51650, "lon": 11.04750, "terrain": "white_sand_polytrash"},
+    {"id": "REJ-GCP01", "zone": "Rejiche", "lat": 35.46700, "lon": 11.04900, "terrain": "white_sand_rocks"},
+    {"id": "REJ-GCP02", "zone": "Rejiche", "lat": 35.46450, "lon": 11.05100, "terrain": "hybrid_sand"},
+    {"id": "CHE-GCP01", "zone": "Chebba", "lat": 35.24100, "lon": 11.14150, "terrain": "rocky_posidonia"},
+    {"id": "CHE-GCP02", "zone": "Chebba", "lat": 35.24000, "lon": 11.14350, "terrain": "posidonia_banquette"},
+    {"id": "CHE-GCP03", "zone": "Chebba", "lat": 35.23900, "lon": 11.14550, "terrain": "posidonia_banquette"},
+    {"id": "CHE-GCP04", "zone": "Chebba", "lat": 35.23800, "lon": 11.14700, "terrain": "hybrid_posidonia"},
+    {"id": "CHE-GCP05", "zone": "Chebba", "lat": 35.23700, "lon": 11.14850, "terrain": "rocky_sand"},
+    {"id": "CHE-GCP06", "zone": "Chebba", "lat": 35.23600, "lon": 11.15000, "terrain": "yellow_sand"},
+    {"id": "CHA-GCP01", "zone": "Chaabna", "lat": 35.29350, "lon": 11.07000, "terrain": "yellow_sand"},
+    {"id": "CHA-GCP02", "zone": "Chaabna", "lat": 35.29200, "lon": 11.07150, "terrain": "hybrid_sand"},
+    {"id": "CHA-GCP03", "zone": "Chaabna", "lat": 35.29050, "lon": 11.07300, "terrain": "posidonia_hybrid"}
+  ]
+}
