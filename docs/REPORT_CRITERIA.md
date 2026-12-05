@@ -12,7 +12,7 @@ Goal: a report the jury can **score line by line in 5 minutes**, ≤ 10 pages, m
 | R1 | **≤ 10 pages including references and appendices.** A4, one column, body text ≥ 10 pt, margins ≥ 2 cm. Count pages on the final PDF, not the draft |
 | R2 | **Every grading line is answered** (§3 map). Page 1 carries a "Where to find each criterion" table |
 | R3 | **Board declared exactly:** model, chip, RAM, runtime, precision, input size (e.g. `Redmi Note 14 Pro+ · Snapdragon 7s Gen 3 · 12 GB · TFLite FP16 GPU · 640×640`) |
-| R4 | **Every number comes from a file** in `results/` or `DB/`; say **val** or **test** next to every metric |
+| R4 | **Every number comes from a file** in `results/` or `results/`; say **val** or **test** next to every metric |
 | R5 | **Seeds:** mean ± std (n = 3–5) wherever a seed exists; never a single cherry-picked run |
 | R6 | **Declare** external data (UAVVaste…), teacher models and their public weights, dataset licence (CC BY-NC 4.0, Zenodo DOI) |
 | R7 | **Limits section** exists (leakage risk, phone energy caveat, sim-to-real gap) |
@@ -63,7 +63,7 @@ Each comparison = **one table + a 2-line verdict**. Rows are options, columns ar
 
 | Comparison | Options (rows) | Columns |
 |---|---|---|
-| **Hardware** | ESP32-S3 · Raspberry Pi 5 · Pi 5 + Hailo · Jetson Orin Nano · **phone** | category, can segment?, expected FPS @640, energy measurable with USB meter?, owned?, expected P5 → source: `HARDWARE_SELECTION.md` |
+| **Hardware** | ESP32-S3 · Raspberry Pi 5 · Pi 5 + Hailo · Jetson Orin Nano · **phone** | category, can segment?, expected FPS @640, energy measurable with USB meter?, owned?, expected P5 → source: `docs/HARDWARE_SELECTION.md` |
 | **Model family** | YOLO11n-seg · YOLO26n-seg · YOLOv12n-seg · RF-DETR SegNano · (YOLOv13 / RT-DETR / D-FINE excluded + why) | seg support, params, GFLOPs, COCO mask mAP, our val mAP, phone FPS |
 | **Model size** | n vs s | mAP gain vs FPS / energy cost on the phone |
 | **Teacher methods** | B · D1 · C2 · C3 · C1 · C4 | what it fixes in drone images, Δ mask mAP (mean ± std), inference cost (0) |
@@ -131,5 +131,5 @@ Rules:
 - [ ] Limits section present
 - [ ] SDG 14 and 15 icons on page 1 and the density map tied to indicator 14.1.1(b)
 - [ ] All figures numbered, captioned, referenced; fonts readable at 100 % zoom
-- [ ] Numbers in report = numbers in `results/` / `DB/` = numbers in the slides
+- [ ] Numbers in report = numbers in `results/` / `results/` = numbers in the slides
 - [ ] File name `NomEquipe_report.pdf`, opened once from the zip to check it renders

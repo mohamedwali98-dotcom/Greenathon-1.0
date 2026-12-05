@@ -2,7 +2,7 @@
 
 Extracted from `WINNING_PLAN.md` (the full plan wins if the two differ).
 
-> **Board = Wali's phone (Redmi Note 14 Pro+).** Follow `docs/superpowers/plans/2026-12-05-phone-embedded.md` instead of the Raspberry Pi steps M3.1–M3.7 and M3.9 below (kept for reference if a Pi turns up). Why: `HARDWARE_SELECTION.md`.
+> **Board = Wali's phone (Redmi Note 14 Pro+).** Follow `docs/superpowers/plans/2026-12-05-phone-embedded.md` instead of the Raspberry Pi steps M3.1–M3.7 and M3.9 below (kept for reference if a Pi turns up). Why: `docs/HARDWARE_SELECTION.md`.
 
 ## Points you own
 

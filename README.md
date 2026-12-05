@@ -88,13 +88,27 @@ Tie-break: best test mask mAP, then best FPS level.
 ## Repository structure
 
 ```
-AI models/
-Cad/
-├── 3D modeling/
-├── Aero dynamic resictance/
-├── Cad presentation/
-├── Choque test/
-└── Simulations and PID/
-Comunication Protocol/
-DB/
+WINNING_PLAN.md          main plan (start here)
+README.md
+data/      Rayen  — stats, leakage audit, balancing (no images in git)
+fm/        Rayen  — SAM 2 / DINOv2 / OWLv2 teacher methods
+train/     Ayoub  — run_exp.py, configs, Kaggle template
+eval/      Ayoub  — pycocotools eval, mIoU, stats, submission JSON
+agent/     Wali   — n8n agent, ablation builder, Pareto (P6)
+deploy/    Wali   — phone export, benchmark, power/thermal (P5)
+sim/       Wali   — simulated drone mission (bonus +10)
+results/   all    — one JSON per run + CSVs (source of every number)
+figures/   all    — report and pitch figures
+report/    Rayen  — report source + final PDF (≤ 10 pages)
+pitch/     Wali   — deck, demo video, results card
+Cad/       Wali   — airframe CAD, CFD, drop test, Blender beach map
+docs/
+├── Challenge_1_…_GREENATHON_1.0.pdf   challenge spec
+├── HARDWARE_SELECTION.md              why the phone is the jury board
+├── REPORT_CRITERIA.md                 report rules, 10-page budget, checklist
+├── tasks/        M1_RAYEN.md · M2_AYOUB.md · M3_WALI.md
+├── plans/        GREENATHON_MASTER_PLAN.md (CoFoSeg-Guard)
+├── analysis/     judge audit, math audit, data shortcomings
+├── cofoseg_plan/ experiment matrix, GCPs, pitch script, report template
+└── superpowers/  phone embedded plan, ESP32-S3 design (superseded)
 ```
