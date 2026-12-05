@@ -42,10 +42,13 @@ class GroundTruthDetector:
     recall: probability an in-view, big-enough object is reported.
     px_sigma: centroid noise (px), stands in for mask/box error.
     min_px: minimum detectable size in px (literature: ~4-5 px x GSD).
+    latency_s: if set, reported as the board's per-frame latency (stand-in until the phone
+               numbers exist); otherwise fly() measures the (meaningless) laptop wall time.
     """
 
     def __init__(self, world, cam: Camera, recall: float = 0.9, px_sigma: float = 2.0,
-                 min_px: float = 4.0, seed: int = 0):
+                 min_px: float = 4.0, seed: int = 0, latency_s: float | None = None):
+        self.last_latency_s = latency_s
         self.world, self.cam = world, cam
         self.recall, self.px_sigma, self.min_px = recall, px_sigma, min_px
         self.rng = np.random.default_rng(seed)

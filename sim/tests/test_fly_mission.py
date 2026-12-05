@@ -120,3 +120,9 @@ def test_gps_error_is_bounded_and_correlated():
     assert np.percentile(np.hypot(*err.T), 95) < 2.5
     # consecutive frames have similar error (Gauss-Markov, not white noise)
     assert np.mean(np.hypot(*np.diff(err, axis=0).T)) < 0.3
+
+
+def test_mock_detector_can_report_a_board_latency():
+    w = _world()
+    log = fly(w, MissionConfig(alt=7.0), GroundTruthDetector(w, CAM, latency_s=0.125))
+    assert {r.infer_s for r in log.frames} == {0.125}
