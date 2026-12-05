@@ -1,0 +1,5 @@
+run,log,wind_mean_ms,wind_max_ms,survey_s,xtrack_rms_m,xtrack_max_m,alt_in_band_pct,alt_min_m,alt_max_m,alt_rms_err_m,speed_max_ms,speed_le_2_pct,speed_mean_ms,step_overshoot_pct,step_settle_s,step_rise_s,hover_power_W,survey_energy_J,flight_energy_J,survey_area_m2,survey_J_per_m2,flight_J_per_m2,flight_elec_J,battery_used_pct,endurance_min
+gazebo,results/gazebo_mission_log.csv,0.0,0.0,128.5,0.0201,0.0708,100.0,5.0,5.001,0.0002,1.58,100.0,1.243,3.09,2.68,1.52,23.64,3051.3,4488.6,480.0,6.357,9.351,5984.9,17.28,18.2
+gazebo-wind4,results/gazebo_mission_log_wind4.csv,4.08,7.31,128.5,0.0697,0.2009,100.0,4.998,5.001,0.0003,1.601,100.0,1.244,3.97,2.38,1.52,23.96,3101.9,4564.4,480.0,6.462,9.509,6085.8,17.57,18.0
+6-DOF,results/gazebo_sixdof_log.csv,0.0,0.0,128.5,0.0147,0.0577,100.0,4.997,5.004,0.0013,1.55,100.0,1.242,2.87,2.32,1.56,23.69,3047.5,4484.5,480.0,6.349,9.343,5979.3,17.27,18.3
+6-DOF-wind4,results/gazebo_sixdof_log_wind4.csv,4.03,7.31,128.5,0.0713,0.184,100.0,4.972,5.036,0.0141,1.597,100.0,1.244,3.29,2.22,1.54,23.49,3023.9,4447.9,480.0,6.3,9.267,5930.6,17.12,18.4
