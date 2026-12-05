@@ -1,0 +1,5 @@
+# Editor / tool lock and backup files
+~$*
+*.blend1
+# Local Claude session state
+.no-amnesia/
