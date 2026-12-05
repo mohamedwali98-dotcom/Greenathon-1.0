@@ -52,6 +52,11 @@ Behaviour:
 - **No phone numbers yet:** `agent.py` prints "Pareto skipped" and still builds the ablation table. `pareto.py` run on its own exits with a message and writes nothing.
 - A run JSON missing the metric (a crashed run) is left out of the table, with a warning.
 
+## Report figures
+
+`python agent/make_figures.py` redraws `figures/agent_*.png` and `figures/agent_CAPTIONS.md` from real data (run log, `tables/p3_ablation.csv`, run JSONs + phone CSVs). It only draws the figures whose inputs exist.
+`--demo` pushes fixture data through the real `agent.py` instead, and every caption then says so. The committed figures are the demo set until real runs exist. `agent_workflow_diagram.png` is drawn from the workflow JSON and is not an n8n screenshot. The real screenshot is `agent/workflow_diagram.png` (step 4 below).
+
 ## Contract for Ayoub: `results/<exp>_s<seed>.json`
 
 The agent calls `python train/run_exp.py --exp <exp> --seed <seed>` from the repo root and expects exit code 0 and this file. Only `metrics.mask_map50_95` is required for the table. Every other field is optional and is logged if present.
