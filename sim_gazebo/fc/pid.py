@@ -21,10 +21,11 @@ class PID:
         self.prev_meas = None
 
     def step(self, err, meas, dt, meas_rate=None, ff=0.0):
+        first = self.prev_meas is None
         if meas_rate is None:
-            meas_rate = 0.0 if self.prev_meas is None else (meas - self.prev_meas) / dt
+            meas_rate = 0.0 if first else (meas - self.prev_meas) / dt
         self.prev_meas = meas
-        alpha = dt / (self.d_tau + dt) if self.d_tau > 0 else 1.0
+        alpha = dt / (self.d_tau + dt) if self.d_tau > 0 and not first else 1.0
         self.d += alpha * (meas_rate - self.d)
 
         u = ff + self.kp * err + self.i - self.kd * self.d

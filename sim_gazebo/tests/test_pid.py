@@ -69,3 +69,9 @@ def test_feedforward_added():
 def test_meas_rate_used_when_given():
     pid = PID(kp=0.0, ki=0.0, kd=2.0, i_limit=1.0)
     assert pid.step(err=0.0, meas=5.0, dt=0.01, meas_rate=0.5) == -1.0
+
+
+def test_filter_starts_at_first_rate():
+    # no start-up transient: the first filtered rate equals the first measured rate
+    pid = PID(kp=0.0, ki=0.0, kd=1.0, i_limit=1.0, d_tau=0.1)
+    assert pid.step(err=0.0, meas=0.0, dt=0.01, meas_rate=2.0) == -2.0
