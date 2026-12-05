@@ -75,3 +75,12 @@ def test_filter_starts_at_first_rate():
     # no start-up transient: the first filtered rate equals the first measured rate
     pid = PID(kp=0.0, ki=0.0, kd=1.0, i_limit=1.0, d_tau=0.1)
     assert pid.step(err=0.0, meas=0.0, dt=0.01, meas_rate=2.0) == -2.0
+
+
+def test_saturated_step_does_not_preload_opposite_integral():
+    # big P error saturates the output: back-calculation must not drive the integral negative
+    pid = PID(kp=5.0, ki=0.25, kd=0.0, i_limit=2.0, out_min=-4.0, out_max=4.0, kb=2.0)
+    for _ in range(200):
+        pid.step(err=2.0, meas=0.0, dt=0.01)
+    assert pid.i >= 0.0
+

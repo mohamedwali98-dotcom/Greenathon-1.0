@@ -1,7 +1,9 @@
 """PID with derivative on measurement (low-pass filtered), feed-forward and two anti-windup measures.
 
     u = ff + kp*err + i - kd * d(meas)/dt          (no derivative kick when the setpoint jumps)
-    i += dt * (ki*err + kb*(u_sat - u))            back-calculation: bleeds the integral while saturated
+    i += dt * ki*err;  i -> 0 by dt*kb*|u_sat - u|   back-calculation: bleeds the integral while saturated
+                                                   (towards zero only: a saturated big step must not
+                                                   preload the integral with the opposite sign)
     |i| <= i_limit                                 clamping
 `i` already includes ki, so changing ki live does not make the output jump.
 """
@@ -31,7 +33,10 @@ class PID:
         u = ff + self.kp * err + self.i - self.kd * self.d
         u_sat = min(self.out_max, max(self.out_min, u))
         if self.ki > 0:
-            self.i += dt * (self.ki * err + self.kb * (u_sat - u))
+            self.i += dt * self.ki * err
+            bleed = dt * self.kb * (u_sat - u)
+            if self.i * bleed < 0:      # back-calculation only bleeds the integral towards zero, never past it
+                self.i = self.i + bleed if abs(bleed) < abs(self.i) else 0.0
             self.i = min(self.i_limit, max(-self.i_limit, self.i))
         else:
             self.i = 0.0
