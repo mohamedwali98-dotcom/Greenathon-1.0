@@ -1,0 +1,100 @@
+# Greenathon 1.0 — Coastal-FoundationSeg
+
+Segmenting coastal litter in drone images with a light segmentation model trained from foundation models, and running it on an embedded board.
+
+**GREENATHON 1.0** · 5–6 December 2026 · ENSIT, Tunis
+**Team:** Wali · Rayen · Ayoub
+
+---
+
+## Challenge
+
+Use foundation models (SAM 2, DINOv2, and open-vocabulary detectors such as Grounding DINO or OWL-ViT) as **teachers** to train a light, accurate **student** segmentation model that is small enough for an embedded board.
+
+- **Dataset:** [TUN-MED-MAR-UAV-LITTER](https://universe.roboflow.com/anas-aouadi28tuc/tunisian-mediterranean-coastal-marine-litter-trash-dataset-drone-based-real-world-images/dataset/1) (Roboflow), drone images of litter on Tunisian coasts.
+- **Student model:** chosen from one of the 8 proposed families:
+
+  | # | Family | # | Family |
+  |---|---|---|---|
+  | 1 | YOLO11 n/s | 5 | RT-DETRv2 |
+  | 2 | YOLO26 n/s | 6 | D-FINE |
+  | 3 | YOLOv12 n/s | 7 | DEIM (training strategy for RT-DETR / D-FINE) |
+  | 4 | YOLOv13 n/s | 8 | RF-DETR Nano/Small |
+
+- **Expected method:** baseline → contribution → ablation → 3–5 seeds → test on never-seen images → embedded → statistical analysis.
+
+### Rules to keep in mind
+
+- **Class balancing is mandatory.** Work only on the balanced dataset.
+- **Test images are never used** for training or validation.
+- External public data (for example BePLi Dataset v2) is allowed if it is declared in the report.
+- Foundation models are teachers only. **Masks must come from the final model.** Families 5–7 need a segmentation head to be added.
+- Embedded measurements use a **640 × 640** input, on our own board, with a jury member present.
+
+---
+
+## Scoring (100 points + 15 bonus)
+
+| Part | Points |
+|---|---|
+| P1 — Data preparation (balancing, unseen test set, mask quality check) | 5 |
+| P2 — Baseline (one of the 8 families, no foundation model) | 5 |
+| P3 — Foundation-model contribution (method, mAP gain, generalisation, ablation, seeds, originality) | 30 |
+| P4 — Test-set results (mask mAP50-95 ranking, mIoU) | 10 |
+| P5 — Embedded deployment and energy | 30 |
+| P6 — AI agents / AutoML (optional, e.g. n8n) | 10 |
+| P7 — Report (≤ 10 pages) and 5-min pitch with demo | 10 |
+| Bonus — Multi-architecture comparison | +5 |
+| Bonus — Simulated UAV mission | +10 |
+
+Tie-break: best test mask mAP, then best FPS level.
+
+### Embedded scoring by board category
+
+| Board category | FPS (levels 1 · 2 · 3 · 4) | p95 latency, ms (4 · 2 · 1 pts) |
+|---|---|---|
+| Embedded GPU (Jetson…) | ≥ 30 · 15–30 · 5–15 · < 5 | < 40 · 40–100 · > 100 |
+| Single-board computer (Raspberry Pi…) or smartphone | ≥ 10 · 5–10 · 2–5 · < 2 | < 150 · 150–500 · > 500 |
+| Microcontroller (STM32…) | ≥ 5 · 2–5 · 0.5–2 · < 0.5 | < 300 · 300–1000 · > 1000 |
+
+---
+
+## Submission
+
+- Test-set predictions in **COCO JSON with masks**, one file per team: `NomEquipe_predictions.json`, uploaded to the team's shared Google Drive folder.
+- **At most 5 submissions.** Only the last one counts.
+- One compressed folder with:
+  - [ ] Model (`.pt` and `.onnx`)
+  - [ ] Code, parameters file, versions
+  - [ ] PDF report (≤ 10 pages), stating the exact board model, memory and model format
+  - [ ] AI-agent workflow diagram
+  - [ ] Test-set results of the 3–5 seeds
+  - [ ] Accuracy–latency–energy curve
+
+---
+
+## Schedule
+
+| When | What |
+|---|---|
+| 5 Dec, 13:00 | Challenge starts |
+| 6 Dec, 09:00–12:00 | Board measurements (15-min slot per team) |
+| 6 Dec, 12:00–13:00 | End of challenge, deliverables upload |
+| 6 Dec, 13:00–16:00 | Team pitches |
+| 6 Dec, 16:00 | Results and prizes |
+
+---
+
+## Repository structure
+
+```
+AI models/
+Cad/
+├── 3D modeling/
+├── Aero dynamic resictance/
+├── Cad presentation/
+├── Choque test/
+└── Simulations and PID/
+Comunication Protocol/
+DB/
+```
