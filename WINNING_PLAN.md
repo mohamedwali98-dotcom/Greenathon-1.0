@@ -6,7 +6,7 @@
 
 ## 0. The plan in 10 lines
 
-1. **Board:** Raspberry Pi 5 (single-board category), NCNN FP16 at 640×640, Active Cooler, USB-C PD meter (§2.2).
+1. **Board:** Wali's phone, Redmi Note 14 Pro+ (smartphone = single-board category), TFLite FP16 on the GPU at 640×640 — see `HARDWARE_SELECTION.md` and `docs/superpowers/plans/2026-12-05-phone-embedded.md`. (No Pi 5 is available; §2.2 below is kept as the reasoning for the alternatives.)
 2. **Data:** Roboflow v1 only (the spec's link); leakage audit; balanced base = repeat-factor sampling + mild class weights (§2.1, M1).
 3. **Baseline (P2):** YOLO11n-seg, default hyper-parameters, 3 seeds; YOLO26n-seg trained the same way (bonus row + student candidate) (§2.3).
 4. **Teachers (P3):** C2 FM-CopyPaste (SAM 2.1 + DINOv2) · C3 DINOv2 → student distillation · C1 gated SAM 2.1 label audit · C4 OWLv2 hard negatives (optional) (§2.4).
@@ -77,6 +77,8 @@ Every choice below is backed by a source in §7 (keys in square brackets). Facts
 - **What the score already looks like:** mask mAP50 ≈ 99 and mask mAP50-95 ≈ 85–87 on the published split. The split is near-saturated, so the remaining points sit in **high-IoU mask quality** and the **rare classes** (Other, Wood, Glass, Fabrics). mAP is a mean over 7 classes, so one point on Wood is worth as much as one point on Plastic, which has 7× more instances.
 
 ### 2.2 Board and runtime → P5 (30 pts)
+
+> **Update 5 Dec:** the team owns no Pi/Jetson/Hailo → the jury board is the **smartphone** (`HARDWARE_SELECTION.md`). The Pi 5 analysis below remains valid if a Pi turns up.
 
 **Decision: Raspberry Pi 5 (single-board-computer category)**, Active Cooler, official 27 W USB-C PSU through an inline USB-C PD meter. Model exported to **NCNN FP16** at 640×640.
 
