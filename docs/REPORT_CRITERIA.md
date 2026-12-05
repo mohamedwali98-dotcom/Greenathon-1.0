@@ -94,11 +94,31 @@ Each comparison = **one table + a 2-line verdict**. Rows are options, columns ar
 |---|---|
 | **Honesty / rigor** | Negative results kept in the ablation; leakage-free subset reported next to the official test |
 | **Statistical significance** | 95 % CI + Welch t-test p-value for the main gain |
-| **Real-world relevance** | Litter density per class per zone; altitude and GSD; SDG 14/15 link |
+| **Real-world relevance** | Litter density per class per zone; altitude and GSD; SDG 14/15 link (§7b) |
 | **Efficiency trade-off** | One Pareto figure (accuracy vs latency vs energy) with the chosen point marked |
 | **Reproducibility** | Repo URL, commit hash, `requirements.txt`, seeds, single retrain command |
 | **Error analysis** | Per-class AP + confusion matrix + 4 failure images with a one-line cause each |
 | **Consistency with the pitch** | Same figures in the slides; the demo shows the numbers from the table |
+
+
+## 7b. ODD / SDG 14 and 15 — the impact story
+
+The dataset itself is labelled **SDG (ODD) 14 – Life Below Water · SDG (ODD) 15 – Life on Land**. Show the jury that our system serves both, with numbers, not slogans.
+
+| | SDG 14 — Life Below Water | SDG 15 — Life on Land |
+|---|---|---|
+| UN target | **14.1**: prevent and significantly reduce marine pollution of all kinds, in particular from land-based activities, including marine debris | **15.1 / 15.5**: conserve coastal and terrestrial ecosystems; reduce the degradation of natural habitats and halt biodiversity loss |
+| UN indicator we feed | **14.1.1(b) plastic debris density** | Habitat condition of beach and dune systems (litter per zone over time) |
+| What our system gives | Litter **density per class per zone** (items/100 m²) from the simulated survey; Plastic share; hot-spot map | Litter on dunes, rocks and Posidonia banks detected without people walking on fragile dunes; repeatable drone surveys |
+| Why on-board / low energy matters | A phone/edge model runs during the flight, no upload of every image → long coastlines surveyed by small drones | Low J/image → more area per battery → more frequent monitoring |
+| Where in the report | Page 1 abstract (1 line) + page 8 mission figure (density map) | Page 2 problem (1 line) + page 9 conclusion |
+
+Rules:
+- Put the **SDG 14 and 15 icons** (official UN colours) next to the title on page 1; no more than 2 lines of text about them on page 1.
+- Tie each claim to a figure: density map (SDG 14.1.1b), J/m² and area per battery (efficiency), detections on dunes/rocks (SDG 15).
+- In the pitch: one slide, "From a drone photo to SDG indicator 14.1.1(b)".
+
+---
 
 ## 8. Final checklist (run 11:00, before export)
 
@@ -109,6 +129,7 @@ Each comparison = **one table + a 2-line verdict**. Rows are options, columns ar
 - [ ] Hardware and model comparison tables present with verdicts
 - [ ] External data, teacher weights and licence declared
 - [ ] Limits section present
+- [ ] SDG 14 and 15 icons on page 1 and the density map tied to indicator 14.1.1(b)
 - [ ] All figures numbered, captioned, referenced; fonts readable at 100 % zoom
 - [ ] Numbers in report = numbers in `results/` / `DB/` = numbers in the slides
 - [ ] File name `NomEquipe_report.pdf`, opened once from the zip to check it renders
