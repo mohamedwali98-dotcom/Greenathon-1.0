@@ -72,8 +72,8 @@ The LLM only writes prose (summary, per-zone reasons and recommended action). Ev
 ## Tests
 
 ```powershell
-llm/.venv/Scripts/python -m pytest -c llm/pytest.ini            # unit tests, no Ollama needed
-llm/.venv/Scripts/python -m pytest -c llm/pytest.ini -m integration   # real end-to-end run on the fixture
+llm/.venv/Scripts/python -m pytest -c llm/pytest.ini llm/tests  # unit tests, no Ollama needed
+llm/.venv/Scripts/python -m pytest -c llm/pytest.ini llm/tests -m integration   # real end-to-end run on the fixture
 ```
 
 ## Pointing it at the real `sim/` output
