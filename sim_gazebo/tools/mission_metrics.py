@@ -145,7 +145,7 @@ def plots(runs, plan, wps, fig_dir):
 
     swath = M.footprint(wps[0].z)[0]
     # 1. path, top view, with the camera swath
-    fig, ax = plt.subplots(figsize=(8, 5.2))
+    fig, ax = plt.subplots(figsize=(9, 4.4))
     for p0, p1 in plan.survey_segments:
         if abs(p1[1] - p0[1]) < 1e-6:
             ax.fill_between([min(p0[0], p1[0]), max(p0[0], p1[0])], p0[1] - swath / 2, p0[1] + swath / 2,
@@ -183,15 +183,15 @@ def plots(runs, plan, wps, fig_dir):
     # 3. ground speed
     fig, ax = plt.subplots(figsize=(8, 3.6))
     ax.axhline(M.V_MAX, color="#ec4647", lw=1.2, ls=":")
-    ax.text(log0["t"][0] + 1, M.V_MAX + 0.05, "limit 2 m/s", color=INK)
+    ax.text(log0["t"][-1], M.V_MAX + 0.05, "limit 2 m/s", color=INK, ha="right")
     ax.plot(log0["t"], np.hypot(log0["rvx"], log0["rvy"]), ls="--", color=REF_COLOR, lw=1.5, label="reference")
     for label, log, d in runs:
         ax.plot(log["t"], d["gs"], color=COLORS.get(label, "#257de0"), lw=1.6, label=label)
     ax.set_xlabel("time [s]")
     ax.set_ylabel("ground speed [m/s]")
     ax.set_ylim(0, 2.6)
-    ax.set_title("Ground speed (0.2 s moving average)", loc="left")
-    ax.legend(loc="upper right", ncols=3)
+    ax.set_title("Ground speed (0.2 s moving average; spike near 10 s = raw 2 m step test)", loc="left")
+    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.93), ncols=3)
     save(fig, "speed")
 
     # 4. cross-track

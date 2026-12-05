@@ -14,4 +14,10 @@ if ($Mission) { $wslArgs += "--mission"; $wslArgs += "--wind"; $wslArgs += "$Win
 wsl -d $distro -- bash "$wslDir/run.sh" @wslArgs
 if ($Mission -and $LASTEXITCODE -eq 0) {
     python "$PSScriptRoot\tools\mission_metrics.py"
+    # nadir-camera frames (2 Hz) -> 8x time-lapse video, if ffmpeg is installed
+    if (Get-Command ffmpeg -ErrorAction SilentlyContinue) {
+        ffmpeg -y -loglevel error -framerate 16 -i "$PSScriptRoot\out\frames\frame_%04d.jpg" `
+            -vf "scale=960:-2" -c:v libx264 -pix_fmt yuv420p "$PSScriptRoot\out\nadir_survey.mp4"
+        Write-Host "video -> $PSScriptRoot\out\nadir_survey.mp4"
+    }
 }
