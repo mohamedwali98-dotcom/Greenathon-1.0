@@ -1,0 +1,4 @@
+rank,zone,items,covered_area_m2,dist_to_water_m,proximity,score,score_norm,change
+1,Z1,4,0.6500,5,1.7788,0.569216,100.00,2
+2,Z2,2,0.2300,25,1.2865,0.077190,13.56,1
+3,Z3,0,0.0000,40,1.1353,0.000000,0.00,-1

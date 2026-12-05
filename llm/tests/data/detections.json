@@ -1,0 +1,137 @@
+{
+ "detections": [
+  {
+   "flight_id": "F1",
+   "timestamp": "2026-12-04T09:00:00",
+   "frame": 1,
+   "zone": "Z1",
+   "class": "Plastic",
+   "confidence": 0.91,
+   "lat": 35.24,
+   "lon": 11.1435,
+   "area_m2": 0.12
+  },
+  {
+   "flight_id": "F1",
+   "timestamp": "2026-12-04T09:00:05",
+   "frame": 2,
+   "zone": "Z1",
+   "class": "Plastic",
+   "confidence": 0.88,
+   "lat": 35.24001,
+   "lon": 11.14352,
+   "area_m2": 0.08
+  },
+  {
+   "flight_id": "F1",
+   "timestamp": "2026-12-04T09:00:10",
+   "frame": 3,
+   "zone": "Z2",
+   "class": "Wood",
+   "confidence": 0.75,
+   "lat": 35.241,
+   "lon": 11.1445,
+   "area_m2": 0.3
+  },
+  {
+   "flight_id": "F1",
+   "timestamp": "2026-12-04T09:00:15",
+   "frame": 4,
+   "zone": "Z3",
+   "class": "Glass",
+   "confidence": 0.66,
+   "lat": 35.242,
+   "lon": 11.1455,
+   "area_m2": 0.02
+  },
+  {
+   "flight_id": "F2",
+   "timestamp": "2026-12-05T09:00:00",
+   "frame": 1,
+   "zone": "Z1",
+   "class": "Plastic",
+   "confidence": 0.93,
+   "lat": 35.24,
+   "lon": 11.1435,
+   "area_m2": 0.1
+  },
+  {
+   "flight_id": "F2",
+   "timestamp": "2026-12-05T09:00:02",
+   "frame": 1,
+   "zone": "Z1",
+   "class": "Plastic",
+   "confidence": 0.81,
+   "lat": 35.24002,
+   "lon": 11.14353,
+   "area_px": 4000,
+   "gsd_cm_px": 0.5
+  },
+  {
+   "flight_id": "F2",
+   "timestamp": "2026-12-05T09:00:04",
+   "frame": 2,
+   "zone": "Z1",
+   "class": "Metal",
+   "confidence": 0.72,
+   "lat": 35.24003,
+   "lon": 11.14355,
+   "area_m2": 0.05
+  },
+  {
+   "flight_id": "F2",
+   "timestamp": "2026-12-05T09:00:06",
+   "frame": 3,
+   "zone": "Z1",
+   "class": "Fabrics",
+   "confidence": 0.64,
+   "lat": 35.24004,
+   "lon": 11.14356,
+   "area_m2": 0.4
+  },
+  {
+   "flight_id": "F2",
+   "timestamp": "2026-12-05T09:00:08",
+   "frame": 4,
+   "zone": "Z2",
+   "class": "Glass",
+   "confidence": 0.85,
+   "lat": 35.241,
+   "lon": 11.1445,
+   "area_m2": 0.03
+  },
+  {
+   "flight_id": "F2",
+   "timestamp": "2026-12-05T09:00:10",
+   "frame": 4,
+   "zone": "Z2",
+   "class": "Cardboar",
+   "confidence": 0.7,
+   "lat": 35.24101,
+   "lon": 11.14451,
+   "area_m2": 0.2
+  },
+  {
+   "flight_id": "F2",
+   "timestamp": "2026-12-05T09:00:12",
+   "frame": 5,
+   "zone": "Z2",
+   "class": "Plastic",
+   "confidence": 0.15,
+   "lat": 35.24102,
+   "lon": 11.14452,
+   "area_m2": 0.1
+  },
+  {
+   "flight_id": "F2",
+   "timestamp": "2026-12-05T09:00:14",
+   "frame": 6,
+   "zone": "Z2",
+   "class": "Spaceship",
+   "confidence": 0.9,
+   "lat": 35.24103,
+   "lon": 11.14453,
+   "area_m2": 0.1
+  }
+ ]
+}

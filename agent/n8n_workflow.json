@@ -1,0 +1,93 @@
+{
+  "name": "Greenathon P6 - experiment agent",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Coastal-FoundationSeg - P6 agent\nQueue (agent/queue.yaml: ablation row x seed)\n-> train/run_exp.py per run (params, versions, git hash, metrics -> results/<exp>_s<seed>.json; finished runs skipped)\n-> make_ablation.py: tables/p3_ablation.csv (mean, std, 95% CI, delta, Welch p)\n-> pareto.py: results/pareto.csv + figures/pareto.png (accuracy vs phone latency vs energy)",
+        "height": 220,
+        "width": 620
+      },
+      "id": "b1f0a8e2-0001-4c3a-9d10-000000000001",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [200, 60]
+    },
+    {
+      "parameters": {},
+      "id": "b1f0a8e2-0002-4c3a-9d10-000000000002",
+      "name": "Manual start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 340]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "b1f0a8e2-0003-4c3a-9d10-000000000003",
+      "name": "Every 30 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 520]
+    },
+    {
+      "parameters": {
+        "command": "cd /d \"%GREENATHON_REPO%\" && .venv\\Scripts\\python agent\\agent.py --no-post"
+      },
+      "id": "b1f0a8e2-0004-4c3a-9d10-000000000004",
+      "name": "Run experiment queue",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [500, 430],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "command": "cd /d \"%GREENATHON_REPO%\" && .venv\\Scripts\\python agent\\make_ablation.py"
+      },
+      "id": "b1f0a8e2-0005-4c3a-9d10-000000000005",
+      "name": "Build ablation table",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [780, 430]
+    },
+    {
+      "parameters": {
+        "command": "cd /d \"%GREENATHON_REPO%\" && .venv\\Scripts\\python agent\\pareto.py"
+      },
+      "id": "b1f0a8e2-0006-4c3a-9d10-000000000006",
+      "name": "Build Pareto front",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1060, 430],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Manual start": {
+      "main": [[{"node": "Run experiment queue", "type": "main", "index": 0}]]
+    },
+    "Every 30 min": {
+      "main": [[{"node": "Run experiment queue", "type": "main", "index": 0}]]
+    },
+    "Run experiment queue": {
+      "main": [[{"node": "Build ablation table", "type": "main", "index": 0}]]
+    },
+    "Build ablation table": {
+      "main": [[{"node": "Build Pareto front", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

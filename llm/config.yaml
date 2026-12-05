@@ -1,0 +1,21 @@
+# Cleaning-priority configuration (see llm/README.md, "Priority score").
+# Detections below this confidence are ignored.
+min_confidence: 0.25
+# proximity = 1 + exp(-dist_to_water_m / water_scale_m): 2.0 at the waterline, -> 1.0 far inland.
+water_scale_m: 20
+# Used for density when a zone has no area_m2 below.
+default_zone_area_m2: 100
+# Relative hazard of one item to coastal and marine life (0..1). Rationale per class in llm/kb/classes.md.
+hazard_weights:
+  Glass: 1.0      # sharp shards: injury to people and wildlife; persists for centuries
+  Plastic: 0.9    # ingestion, entanglement, fragments into microplastics; most common class
+  Metal: 0.8      # sharp edges, corrosion, leaching
+  Fabrics: 0.6    # entanglement, microfibres
+  Other: 0.6      # unknown mix: medium default
+  Cardboard: 0.3  # biodegrades in months, can carry coatings/ink
+  Wood: 0.2       # mostly natural; treated or nailed wood is the hazard
+# Survey zones of the current beach (fixture values; replace with the real sim/ zone grid).
+zones:
+  Z1: {area_m2: 200, dist_to_water_m: 5}
+  Z2: {area_m2: 150, dist_to_water_m: 25}
+  Z3: {area_m2: 100, dist_to_water_m: 40}

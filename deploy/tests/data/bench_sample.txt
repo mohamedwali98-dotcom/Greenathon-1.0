@@ -1,0 +1,35 @@
+# PLACEHOLDER - NOT A REAL PHONE RUN. Written from the documented output format of TFLite
+# benchmark_model (tensorflow/lite/tools/benchmark). Every number below is made up.
+# Wali: replace this whole file with the real stdout of Task 2 step 3 (results/raw/bench_gpu.txt),
+# then update the expected values in deploy/tests/test_phone_bench.py::test_parse_summary_from_sample.
+STARTING!
+Log parameter values verbosely: [0]
+Num runs: [300]
+Min warmup runs: [30]
+Graph: [/data/local/tmp/m_fp16.tflite]
+Use gpu: [1]
+Report the peak memory footprint: [1]
+Loaded model /data/local/tmp/m_fp16.tflite
+INFO: Initialized TensorFlow Lite runtime.
+INFO: Created TensorFlow Lite delegate for GPU.
+GPU delegate created.
+VERBOSE: Replacing 312 out of 312 node(s) with delegate (TfLiteGpuDelegateV2) node, yielding 1 partitions for the whole graph.
+INFO: Initialized OpenCL-based API.
+INFO: Created 1 GPU delegate kernels.
+Explicitly applied GPU delegate, and the model graph will be completely executed by the delegate.
+The input model file size (MB): 5.912
+Initialized session in 812.4ms.
+Running benchmark for at least 30 iterations and at least 0.5 seconds but terminate if exceeding 150 seconds.
+count=30 first=61230 curr=21011 min=20480 max=61230 avg=22850.3 std=7301
+
+Running benchmark for at least 300 iterations and at least 1 seconds but terminate if exceeding 150 seconds.
+count=300 first=21102 curr=20950 min=20311 max=27408 avg=21240.6 std=812
+
+Inference timings in us: Init: 812400, First inference: 61230, Warmup (avg): 22850.3, Inference (avg): 21240.6
+Note: as the benchmark tool itself affects memory footprint, the following is only APPROXIMATE to the actual memory footprint of the model at runtime. Take the information at your discretion.
+Memory footprint delta from the start of the tool (MB): init=161.2 overall=178.9
+Overall peak memory footprint (MB) via periodic monitoring: 190.4
+Memory status at the end of exeution:
+- VmRSS              : 176 MB
++ RssAnnon           : 93 MB
++ RssFile + RssShmem : 83 MB
