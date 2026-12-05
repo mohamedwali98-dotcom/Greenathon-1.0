@@ -20,7 +20,7 @@ DEFAULT_GAINS = {
     "position": {"kp": 5.0, "ki": 0.25, "kd": 4.5},
     "attitude": {"kp": 72.0, "ki": 2.5, "kd": 11.0},
     "yaw": {"kp": 6.0, "ki": 0.2, "kd": 3.5},
-    "common": {"kb": 2.0, "d_tau_pos": 0.05, "d_tau_att": 0.01},
+    "common": {"kb": 2.0, "d_tau_pos": 0.05, "d_tau_att": 0.01, "ff": 1.0},  # ff 0 = no feed-forward
 }
 I_LIMITS = {"altitude": 3.0, "position": 2.0, "attitude": 30.0, "yaw": 10.0}
 ACC_Z = (-5.0, 8.0)        # vertical accel command limits [m/s^2]
@@ -73,11 +73,11 @@ class Controller:
         """World-frame pos/vel, (roll, pitch, yaw) [rad], body rates [rad/s] -> rotor speeds [rad/s]."""
         g, veh, pid = self.gains, self.veh, self.pid
         roll, pitch, yaw = rpy
-        kd_p, kd_z = g["position"]["kd"], g["altitude"]["kd"]
+        kd_p, kd_z, ff = g["position"]["kd"], g["altitude"]["kd"], g["common"].get("ff", 1.0)
         # outer loops; feed-forward = path accel + kd * path vel (the D term acts on the measured velocity)
-        ax = pid["x"].step(ref_pos[0] - pos[0], pos[0], dt, vel[0], ref_acc[0] + kd_p * ref_vel[0])
-        ay = pid["y"].step(ref_pos[1] - pos[1], pos[1], dt, vel[1], ref_acc[1] + kd_p * ref_vel[1])
-        az = pid["z"].step(ref_pos[2] - pos[2], pos[2], dt, vel[2], ref_acc[2] + kd_z * ref_vel[2])
+        ax = pid["x"].step(ref_pos[0] - pos[0], pos[0], dt, vel[0], ff * (ref_acc[0] + kd_p * ref_vel[0]))
+        ay = pid["y"].step(ref_pos[1] - pos[1], pos[1], dt, vel[1], ff * (ref_acc[1] + kd_p * ref_vel[1]))
+        az = pid["z"].step(ref_pos[2] - pos[2], pos[2], dt, vel[2], ff * (ref_acc[2] + kd_z * ref_vel[2]))
         n = math.hypot(ax, ay)
         if n > MAX_HORIZ_ACC:
             ax, ay = ax * MAX_HORIZ_ACC / n, ay * MAX_HORIZ_ACC / n

@@ -13,16 +13,15 @@ import time
 import urllib.request
 
 from gz.msgs10.boolean_pb2 import Boolean
+from gz.msgs10.cameratrack_pb2 import CameraTrack
 from gz.msgs10.marker_pb2 import Marker
 from gz.msgs10.marker_v_pb2 import Marker_V
-from gz.msgs10.stringmsg_pb2 import StringMsg
-from gz.msgs10.vector3d_pb2 import Vector3d
 from gz.transport13 import Node
 
 API = "http://127.0.0.1:8765/api/state"
 MODEL = "greenathon_quad"
 GRID = 2.5          # arrow spacing [m]
-FOLLOW_OFFSET = (-2.5, -2.5, 1.8)   # camera position relative to the drone [m]
+FOLLOW_OFFSET = (-1.1, -1.1, 0.55)  # camera position relative to the drone [m] (close: the drone is 15 cm)
 
 
 def clip(v, lo, hi):
@@ -52,15 +51,15 @@ def set_color(m, r, g, b):
         col.r, col.g, col.b, col.a = r, g, b, 1.0
 
 
-def follow(node):
-    """Camera follows the drone (re-sent periodically: the drone is re-created on every reset)."""
-    name = StringMsg()
-    name.data = MODEL
-    ok, rep = node.request("/gui/follow", name, StringMsg, Boolean, 2000)
-    if ok and rep.data:
-        off = Vector3d()
-        off.x, off.y, off.z = FOLLOW_OFFSET
-        node.request("/gui/follow/offset", off, Vector3d, Boolean, 2000)
+def follow(pub):
+    """Camera follows and looks at the drone (re-sent periodically: the drone is re-created on every reset).
+    Gains 1: the default /gui/follow gain (0.01 per GUI frame) falls metres behind at survey speed."""
+    msg = CameraTrack()
+    msg.track_mode = CameraTrack.FOLLOW_LOOK_AT
+    msg.follow_target.name = msg.track_target.name = MODEL
+    msg.follow_offset.x, msg.follow_offset.y, msg.follow_offset.z = FOLLOW_OFFSET
+    msg.follow_pgain = msg.track_pgain = 1.0
+    pub.publish(msg)
 
 
 def arrows_msg(pos, wx, wy, drift):
@@ -87,13 +86,14 @@ def arrows_msg(pos, wx, wy, drift):
 
 def main():
     node = Node()
+    track = node.advertise("/gui/track", CameraTrack)
     seq, drift, last, last_follow = 0, 0.0, time.time(), 0.0
     sample = None
     while True:
         time.sleep(0.2)
         now = time.time()
         if now - last_follow > 5.0:
-            follow(node)
+            follow(track)
             last_follow = now
         try:
             s = json.load(urllib.request.urlopen(f"{API}?since={seq}", timeout=2))

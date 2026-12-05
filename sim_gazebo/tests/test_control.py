@@ -39,6 +39,17 @@ def test_velocity_and_acceleration_feedforward():
     assert np.allclose(info["acc_cmd"][:2], acc[:2], atol=1e-9)
 
 
+def test_feedforward_can_be_switched_off():
+    # common.ff = 0 is the "before" controller: no path accel / velocity feed-forward
+    gains = {k: dict(v) for k, v in DEFAULT_GAINS.items()}
+    gains["common"]["ff"] = 0.0
+    c = Controller(VEH, gains)
+    pos, vel, acc = np.array([1.0, 2.0, 5.0]), np.array([0.5, 0.0, 0.0]), np.array([0.3, -0.2, 0.0])
+    _, info = c.update(pos, vel, Z3, Z3, pos, vel, acc, 0.0, 0.005)
+    # only the D term on the measured velocity remains: -kd * v (below the 4 m/s^2 limit)
+    assert np.allclose(info["acc_cmd"][:2], [-DEFAULT_GAINS["position"]["kd"] * 0.5, 0.0], atol=1e-9)
+
+
 def test_tilt_points_towards_commanded_accel():
     c = Controller(VEH, DEFAULT_GAINS)
     pos = np.array([0, 0, 5.0])

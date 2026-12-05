@@ -27,6 +27,8 @@ frames in `sim_gazebo/out/frames/` (+ `frames.csv`: sim time and drone pose per 
 | `python sim_gazebo\tools\run_sixdof.py [--wind 4]` | **fallback**: same mission, same controller, standalone 6-DOF sim (no Gazebo) |
 | `python sim_gazebo\tools\make_mission.py --width 16 --length 30 --alt 5 --speed 1.5` | regenerate the survey CSV |
 | `python sim_gazebo\tools\mission_metrics.py --log a.csv b.csv --label gazebo 6-DOF` | metrics + plots for any logs |
+| `python sim_gazebo\tools\report_figures.py` | report figures: PID before/after, wind profile, nadir frames |
+| `wsl -d Ubuntu-24.04 -- python3 tools/grab_window.py "PID Tuner" shot.png` (in `sim_gazebo`) | screenshot of one WSL window (Gazebo or tuner) |
 | `wsl -d Ubuntu-24.04 -- python3 tools/autotune.py` (in `sim_gazebo`, stack running) | auto-tune the gains (pattern search, ~30 min) |
 | `python -m pytest sim_gazebo/tests -q` | unit tests (pure Python, no Gazebo) |
 
@@ -66,6 +68,8 @@ Defaults: 5 m altitude, 1.5 m/s, 60 % side overlap → footprint 6.43 × 4.82 m,
    integral clamping + back-calculation anti-windup (the back-calculation only bleeds the integral towards zero, so a
    saturated step cannot preload it with the opposite sign: that bug was found by the 6-DOF step test and fixed),
    velocity + acceleration feed-forward from the path, derivative on measurement with a first-order low-pass filter.
+   Gains `common.ff = 0, kb = 0, d_tau_pos = d_tau_att = 0` give back the CAO-style PID for before/after runs
+   (`run_mission.py --gains '{"common": {...}}'`).
 4. **Wind from our CFD drag** + sinusoidal gusts + first-order (Gauss–Markov) turbulence (`fc/wind.py`).
 5. **Metrics** (`tools/mission_metrics.py`): cross-track RMS/max, altitude band, ground speed, step overshoot /
    settle / rise, rotor power → energy, J/m², battery share.
@@ -134,13 +138,17 @@ anti-windup bug (back-calculation preloading the integral with the wrong sign on
 reached only 1.75 m of a 2 m step after 8 s); fixed and covered by `tests/test_pid.py`.
 
 Figures: `figures/gazebo_path.png` (top view with the camera swath), `gazebo_altitude.png`, `gazebo_speed.png`,
-`gazebo_crosstrack.png`, `gazebo_step.png`, `gazebo_power.png`, `gazebo_chase_view.png`, `gazebo_nadir_frame.png`.
+`gazebo_crosstrack.png`, `gazebo_step.png`, `gazebo_power.png`, `gazebo_chase_view.png`, `gazebo_nadir_frame.png`,
+`gazebo_nadir_frames.png`, `gazebo_wind_profile.png`, `gazebo_pid_step_before_after.png`,
+`gazebo_pid_tracking_before_after.png`, and window screenshots `gazebo_gui_hover.png`, `gazebo_gui_survey*.png`,
+`gazebo_tuner_window.png`. Caption and producing command for each: `figures/gazebo_CAPTIONS.md`.
 Drag check: `results/gazebo_wind_check.csv`. Logs: `results/gazebo_mission_log*.csv`, `results/gazebo_sixdof_log*.csv`.
 
 **Video for the pitch:** `media/survey_pitch.mp4` (48 s, 4× speed): chase camera on our drone over the beach,
 nadir camera inset, 3 m/s gusty wind. Made by `tools/make_video.ps1` from the camera frames
 (`run.ps1 -Mission` regenerates it in `out/`). A chase *sensor* is used instead of screen capture: Windows screen
-capture of the WSLg Gazebo window records black frames, and the sensor also works headless.
+capture of the WSLg Gazebo window records black frames, and the sensor also works headless. Still screenshots of
+the Gazebo and tuner windows use `tools/grab_window.py` inside WSL (X11 `XGetImage` on that one window only).
 
 ## Files
 
@@ -151,7 +159,8 @@ controller/    pid_tuner.py (Gazebo bridge + HTTP API :8765), tuner_window.py, w
 models/        greenathon_quad (generated SDF + CAD mesh), beach_sand (texture + tiled quad)
 worlds/        beach_survey.sdf (generated)
 missions/      survey.csv
-tools/         derive_airframe, make_sdf, make_mission, run_mission, run_sixdof, mission_metrics, make_video.ps1, autotune
+tools/         derive_airframe, make_sdf, make_mission, run_mission, run_sixdof, mission_metrics, report_figures,
+               grab_window, make_video.ps1, autotune
 tests/         pytest, no Gazebo needed
 out/           camera frames + videos (not committed)
 media/         survey_pitch.mp4 (committed pitch video)

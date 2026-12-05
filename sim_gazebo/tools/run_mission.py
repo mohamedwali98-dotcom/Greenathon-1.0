@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fly the survey CSV once in the running Gazebo sim (started by run.sh --mission), via the HTTP API.
 
-    python3 tools/run_mission.py [--csv missions/survey.csv] [--wind 4] [--step-x 2] [--log ...]
+    python3 tools/run_mission.py [--csv missions/survey.csv] [--wind 4] [--step-x 2] [--log ...] [--gains JSON]
 Sets the wind (blowing towards +y, i.e. across the lanes, gust = 40 %, turbulence sigma = 15 % of the mean),
 starts the mission, prints phase changes, waits for the landing, then copies the nadir-camera frames
 taken in flight (straight from the gz camera topic) to sim_gazebo/out/frames/ with frames.csv
@@ -96,10 +96,14 @@ def main():
     ap.add_argument("--step-x", type=float, default=2.0)
     ap.add_argument("--log", default=os.path.abspath(os.path.join(SIM, "..", "results", "gazebo_mission_log.csv")))
     ap.add_argument("--frames-out", default=os.path.join(SIM, "out", "frames"))
+    ap.add_argument("--gains", help='JSON gain overrides, e.g. the "before" PID: '
+                    '{"common": {"ff": 0, "kb": 0, "d_tau_pos": 0, "d_tau_att": 0}}')
     a = ap.parse_args()
 
     wait_api()
     cam = FrameSaver(a.frames_out)
+    if a.gains:
+        call("gains", json.loads(a.gains))
     w = a.wind
     call("wind", {"speed": w, "dir_deg": 90.0, "gust": 0.4 * w, "gust_period": 5.0, "turb": 0.15 * w})
     t_wall = time.time()
