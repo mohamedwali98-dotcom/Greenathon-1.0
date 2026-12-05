@@ -63,10 +63,11 @@ def test_ollama_client_payloads(monkeypatch):
         calls.append((url, json))
         if url.endswith("/api/embed"):
             return _Resp({"embeddings": [[1.0, 2.0]]})
-        return _Resp({"message": {"content": "hi"}})
+        return _Resp({"message": {"content": "hi", "thinking": "secret reasoning"}})
 
     monkeypatch.setattr(ollama.requests, "post", post)
     assert ollama.embed(["a"], model="nomic-embed-text") == [[1.0, 2.0]]
     assert ollama.chat([{"role": "user", "content": "x"}], model="qwen3:4b") == "hi"
     assert calls[0][0] == "http://localhost:11434/api/embed"
-    assert calls[1][1]["think"] is False and calls[1][1]["stream"] is False
+    # think=True makes Ollama put qwen3's reasoning in a separate field, which we drop
+    assert calls[1][1]["think"] is True and calls[1][1]["stream"] is False

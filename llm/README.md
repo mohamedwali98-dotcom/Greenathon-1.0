@@ -39,7 +39,7 @@ Also writes `results/llm_priority.csv` (the ranked zone table). Exit code 0 = fu
 | `timestamp` | ISO-8601 | yes | capture time, e.g. `2026-12-05T09:00:00` |
 | `frame` | int | yes | image / frame index |
 | `zone` | str | yes | survey zone id (e.g. a grid cell `Z1`) |
-| `class` | str | yes | one of `Cardboard, Fabrics, Glass, Metal, Other, Plastic, Wood` (case-insensitive; `Cardboar` accepted) |
+| `class` | str | yes | one of `Cardboard, Fabrics, Glass, Metal, Other, Plastic, Wood` (case-insensitive; `Cardboar` and `Fabric` (sim/ spelling) accepted) |
 | `confidence` | float 0..1 | yes | detector score |
 | `lat`, `lon` | float | yes | WGS84 of the object (mask centroid) |
 | `area_m2` | float | one of | mask area on the ground |
@@ -75,3 +75,28 @@ The LLM only writes prose (summary, per-zone reasons and recommended action). Ev
 llm/.venv/Scripts/python -m pytest -c llm/pytest.ini            # unit tests, no Ollama needed
 llm/.venv/Scripts/python -m pytest -c llm/pytest.ini -m integration   # real end-to-end run on the fixture
 ```
+
+## Pointing it at the real `sim/` output
+
+`results/sim_mission.csv` and `results/sim_zone_density.csv` (from `sim/run_demo.py`) are **aggregates**: one row per run or per zone/class. This pipeline needs **one row per de-duplicated object**, so `sim/` has to write one more file. `sim/litter_map.py` already has everything except area and frame:
+
+1. After `dedupe(georeference(log, world))` in `sim/run_demo.py`, write `results/sim_detections.csv` with the columns of the contract above:
+   - `flight_id` = run name (e.g. `alt5m_x1`); use a different id per survey date so the change column works,
+   - `timestamp` = mission start time + `t` of the best view (ISO-8601), `frame` = frame index of the best view,
+   - `zone` = the zone index that `zone_density` assigns, as text (e.g. `Z0`), `class` = `world.classes[cls]` (`Fabric` is accepted),
+   - `confidence` = cluster `score`, `lat`/`lon` = cluster centre via `local_to_wgs84(e, n, lat0, lon0)`,
+   - area: `area_px` + `gsd_cm_px` from the mask (or the mock detector's box), else the ground-truth object's area,
+   - `dist_to_water_m`: distance from the cluster to the water line of the virtual beach, if the world has one.
+2. Put the sim's zone sizes and water distances in `llm/config.yaml` under `zones:` (replace the fixture `Z1..Z3`). Zones missing there use `default_zone_area_m2` and the per-record distance.
+3. Run:
+   ```powershell
+   llm/.venv/Scripts/python -m llm.report --detections results/sim_detections.csv --out results/llm_report.md
+   ```
+   For a single run inside a multi-run file pass `--flight alt5m_x1`.
+
+Real flights: export the model's COCO predictions (`eval/` / `deploy/` output) and a per-image GPS CSV from the drone log, then `--detections preds.json --images images_gps.csv`.
+
+## Notes
+
+- `qwen3:4b` on Ollama is the thinking model: `llm/ollama.py` sends `think: true` so Ollama returns the reasoning in a separate field, which is dropped. With `think: false` the reasoning leaks into the answer. Temperature 0 and seed 0 make reruns give the same text.
+- End-to-end on the fixture takes about 1.5 min on this laptop (4 LLM calls).

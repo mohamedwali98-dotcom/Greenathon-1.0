@@ -69,3 +69,10 @@ def test_missing_area_is_skipped(tmp_path):
                  "F1,2026-12-04T09:00:00,1,Z1,Glass,0.9,35,11,\n")
     res = load_detections(p)
     assert len(res.detections) == 1 and "area" in res.skipped[0][1]
+
+
+def test_sim_fabric_alias(tmp_path):
+    p = tmp_path / "sim.csv"
+    p.write_text("flight_id,timestamp,frame,zone,class,confidence,lat,lon,area_m2\n"
+                 "alt5m_x1,2026-12-05T09:00:00,1,0,Fabric,0.9,35,11,0.1\n")
+    assert load_detections(p).detections[0].cls == "Fabrics"

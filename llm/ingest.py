@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 CLASSES = ("Cardboard", "Fabrics", "Glass", "Metal", "Other", "Plastic", "Wood")
-_ALIASES = {c.lower(): c for c in CLASSES} | {"cardboar": "Cardboard"}
+_ALIASES = {c.lower(): c for c in CLASSES} | {"cardboar": "Cardboard", "fabric": "Fabrics"}
 # Roboflow v1 COCO export: id 0 is the empty parent category "objects".
 COCO_CATEGORIES = {i + 1: c for i, c in enumerate(CLASSES)}
 

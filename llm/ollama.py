@@ -14,8 +14,10 @@ def embed(texts: list[str], model: str = "nomic-embed-text") -> list[list[float]
     return r.json()["embeddings"]
 
 
-def chat(messages: list[dict], model: str = "qwen3:4b", think: bool = False) -> str:
-    payload = {"model": model, "messages": messages, "stream": False, "think": think,
+def chat(messages: list[dict], model: str = "qwen3:4b") -> str:
+    """Return the answer only. qwen3:4b always reasons; with think=True Ollama puts the reasoning in
+    message.thinking (dropped here). With think=False it leaks into content instead."""
+    payload = {"model": model, "messages": messages, "stream": False, "think": True,
                "options": {"temperature": 0, "seed": 0}}
     r = requests.post(f"{HOST}/api/chat", json=payload, timeout=600)
     r.raise_for_status()

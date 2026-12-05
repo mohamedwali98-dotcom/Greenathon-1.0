@@ -48,8 +48,8 @@
 
 **Interfaces — Produces:** `Detection` dataclass (`flight_id, timestamp: datetime, frame, zone, cls, confidence, lat, lon, area_m2, dist_to_water_m: float|None`); `load_detections(path, images=None, categories=None) -> IngestResult(detections: list[Detection], skipped: list[tuple[int,str]])`; `CLASSES`.
 
-- [ ] Tests: CSV fixture loads N valid + 1 skipped with reason; JSON gives identical records to CSV; `area_px=10000, gsd_cm_px=0.5` → `area_m2 == 0.25`; `Cardboar` → `Cardboard`; unknown class skipped; COCO + images CSV yields records with joined GPS/zone; COCO `category_id=0` skipped; empty valid set raises `ValueError`.
-- [ ] Run, see fail; implement; run, see pass; commit.
+- [x] Tests: CSV fixture loads N valid + 1 skipped with reason; JSON gives identical records to CSV; `area_px=10000, gsd_cm_px=0.5` → `area_m2 == 0.25`; `Cardboar` → `Cardboard`; unknown class skipped; COCO + images CSV yields records with joined GPS/zone; COCO `category_id=0` skipped; empty valid set raises `ValueError`.
+- [x] Run, see fail; implement; run, see pass; commit.
 
 ### Task 2: Statistics + priority
 
@@ -57,8 +57,8 @@
 
 **Interfaces — Consumes:** `Detection`. **Produces:** `load_config(path) -> dict`; `compute(detections, config, flight=None) -> Stats` with `Stats.current_flight, previous_flight, zones: list[ZoneStats]` (ranked), `ZoneStats(zone, rank, count, by_class: dict[cls, ClassStats(count, density, area_m2)], area_m2, zone_area_m2, proximity, score, score_norm, change: int|None)`; `stats_numbers(stats) -> set[float]`.
 
-- [ ] Tests (hand-computed): 2 Plastic (0.1 m² each) in 100 m² zone at d=0, w=1 → density 2, area 0.2, proximity 2, score 0.8; min_confidence filter; previous-flight-only zone → count 0, change negative, score 0; tie → zone id order; repeated `compute` gives identical output.
-- [ ] Fail → implement → pass → commit.
+- [x] Tests (hand-computed): 2 Plastic (0.1 m² each) in 100 m² zone at d=0, w=1 → density 2, area 0.2, proximity 2, score 0.8; min_confidence filter; previous-flight-only zone → count 0, change negative, score 0; tie → zone id order; repeated `compute` gives identical output.
+- [x] Fail → implement → pass → commit.
 
 ### Task 3: Knowledge base + vector store
 
@@ -66,8 +66,8 @@
 
 **Interfaces — Produces:** `ollama.embed(texts: list[str], model) -> list[list[float]]`, `ollama.chat(messages, model, think=False) -> str` (POST `/api/embed`, `/api/chat`, `stream: false`); `vdb.kb_chunks(kb_dir) -> list[(id, text, source_file)]` (split on `## `); `vdb.zone_doc(zs, stats) -> str`; `vdb.build(stats, kb_dir, path, embed=ollama.embed) -> Store`; `Store.query(text, k=4) -> list[str]`.
 
-- [ ] Tests (fake embed = bag-of-words hash vector, tmp_path store): chunks carry their headings; build then query "glass shards" returns the Glass chunk first; rebuilding does not duplicate ids.
-- [ ] Fail → implement → pass → commit.
+- [x] Tests (fake embed = bag-of-words hash vector, tmp_path store): chunks carry their headings; build then query "glass shards" returns the Glass chunk first; rebuilding does not duplicate ids.
+- [x] Fail → implement → pass → commit.
 
 ### Task 4: Guard, report, CLI, integration run
 
@@ -75,7 +75,7 @@
 
 **Interfaces — Produces:** `guard.check(text, allowed: set[float]) -> list[str]` (offending tokens); `report.strip_thinking(s)`; `report.build_report(stats, store, chat=ollama.chat) -> (markdown, ok: bool)`; `report.main(argv) -> int`.
 
-- [ ] Guard tests: `"3.1"` vs {3.14} ok, `"3.2"` not; `"45%"` vs {45.0} ok; zone id digits allowed; empty text ok.
-- [ ] Report tests (mocked chat): good prose → report has summary, stats table, ranked table, ok; prose with invented `999` twice → stats-only report with guard note, ok False; chat raises `ConnectionError` → stats-only; `<think>x</think>` stripped.
-- [ ] Integration test (`-m integration`): real Ollama, fixture → `results/llm_report.md` exists, guard ok.
-- [ ] `ollama pull qwen3:4b nomic-embed-text`; run unit tests, run integration once; commit; hand-over note.
+- [x] Guard tests: `"3.1"` vs {3.14} ok, `"3.2"` not; `"45%"` vs {45.0} ok; zone id digits allowed; empty text ok.
+- [x] Report tests (mocked chat): good prose → report has summary, stats table, ranked table, ok; prose with invented `999` twice → stats-only report with guard note, ok False; chat raises `ConnectionError` → stats-only; `<think>x</think>` stripped.
+- [x] Integration test (`-m integration`): real Ollama, fixture → `results/llm_report.md` exists, guard ok.
+- [x] `ollama pull qwen3:4b nomic-embed-text`; run unit tests, run integration once; commit; hand-over note.
