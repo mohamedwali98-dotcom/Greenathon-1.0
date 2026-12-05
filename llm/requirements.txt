@@ -1,0 +1,5 @@
+# Python 3.12 (py -3.12 -m venv llm/.venv)
+requests==2.34.2
+PyYAML==6.0.4
+chromadb==1.5.9
+pytest==9.2.0
