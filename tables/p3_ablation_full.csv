@@ -1,0 +1,2 @@
+exp,n,seeds,mask_map50_95_mean,mask_map50_95_std,mask_map50_mean,mask_map50_std,coco_mask_map50_95_mean,coco_mask_map50_95_std,miou_mean,miou_std,box_map50_95_mean,box_map50_95_std,val_mask_map50_95_mean,val_mask_map50_95_std
+R0_baseline,1,0,52.02,,73.74,,51.32,,59.74,,60.19,,55.69,

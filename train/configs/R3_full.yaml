@@ -1,0 +1,4 @@
+# Full model: high-resolution masks + SAM 2.1 pseudo-annotation copy-paste.
+model: yolo11n-seg.pt
+data: rayen5d_fm.yaml
+train: {mask_ratio: 2, overlap_mask: false}

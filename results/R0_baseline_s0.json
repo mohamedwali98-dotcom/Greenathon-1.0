@@ -1,0 +1,56 @@
+{
+  "exp": "R0_baseline",
+  "seed": 0,
+  "metrics": {
+    "mask_map50_95": 52.02302186729042,
+    "mask_map50": 73.73599677358203,
+    "box_map50_95": 60.193117395181005,
+    "box_map50": 73.97621628877387,
+    "mask_per_class": {
+      "Cardboard": 50.4436069802187,
+      "Fabrics": 36.83079315554315,
+      "Glass": 67.18009453123655,
+      "Metal": 76.81704949166532,
+      "Other": 22.475213373988474,
+      "Plastic": 56.86024053412447,
+      "Wood": 53.55415500425632
+    },
+    "val_mask_map50_95": 55.69416408765969,
+    "val_mask_map50": 77.21650692108496,
+    "coco_mask_map50_95": 51.31570435127827,
+    "coco_mask_map50": 70.04013905816083,
+    "miou": 59.74215288311584,
+    "miou_by_threshold": {
+      "0.25": 0.5979170696649011,
+      "0.35": 0.6020631151852002,
+      "0.45": 0.5974215288311584,
+      "0.55": 0.5900597843356473,
+      "0.65": 0.580254637265208
+    },
+    "coco_mask_per_class": {
+      "Cardboard": 0.41807581588438814,
+      "Fabrics": 0.37477609304476994,
+      "Glass": 0.644053743299624,
+      "Metal": 0.8205313703371663,
+      "Other": 0.20782398917185657,
+      "Plastic": 0.6012121753134876,
+      "Wood": 0.5256261175381862
+    }
+  },
+  "weights": "D:\\datasets\\runs\\R0_baseline_s0\\weights\\best.pt",
+  "train_time_s": 0,
+  "params": {
+    "model": "yolo11n-seg.pt",
+    "data": "rayen5d.yaml",
+    "epochs": 25,
+    "imgsz": 640,
+    "batch": 16
+  },
+  "versions": {
+    "ultralytics": "8.4.227",
+    "torch": "2.11.0+cu128",
+    "python": "3.12.10",
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU"
+  },
+  "git": "2c523cb"
+}
