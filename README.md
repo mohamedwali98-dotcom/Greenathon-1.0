@@ -106,6 +106,7 @@ llm/       Wali   — local qwen3:4b litter report, RAG + vector DB
 sim_gazebo/ Wali  — Gazebo PID flight sim of our drone
 results/   all    — one JSON per run + CSVs (source of every number)
 tables/    all    — P3 ablation / per-class tables
+params_versions/ all — pinned versions, params.yaml, REPRODUCE.md (P7)
 figures/   all    — report and pitch figures
 report/    Rayen  — report source + final PDF (≤ 10 pages)
 pitch/     Wali   — deck, demo video, results card
