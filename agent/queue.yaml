@@ -11,5 +11,5 @@ rows:
     seeds: [0]
   - exp: R0_baseline
     seeds: [1, 2]
-  - exp: R3_full
+  - exp: R2_fmcp
     seeds: [1, 2]

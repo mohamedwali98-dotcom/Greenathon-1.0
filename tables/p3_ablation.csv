@@ -1,0 +1,3 @@
+exp,n,seeds,mean,std,ci95_low,ci95_high,delta_vs_prev,delta_vs_baseline,p_welch_vs_baseline
+R0_baseline,1,0,52.02302186729042,,,,,0.0,
+R1_hires,1,0,51.61787341953289,,,,-0.4051484477575258,-0.4051484477575258,
