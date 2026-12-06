@@ -1,0 +1,4 @@
+model,head,params_m,val_mask_map50_95,test_mask_map50_95,test_mask_map50,test_box_map50_95,infer_post_ms_gpu,fps_gpu,train_min,seed,source
+yolo11n-seg,anchor-free + NMS,2.86,52.48,49.08,72.90,56.54,7.95,125.8,48.2,42,runs_family1/family1_leaderboard.md
+yolo26n-seg,NMS-free one-to-one,3.09,51.60,47.76,71.72,55.22,6.16,135.3,73.7,42,train/runs_family2/family2_vs_family1_report.md
+yolo26n-seg,one-to-many + NMS,3.09,53.16,48.72,72.86,55.44,6.35,132.6,73.7,42,train/runs_family2/family2_vs_family1_report.md
