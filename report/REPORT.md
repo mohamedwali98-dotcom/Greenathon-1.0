@@ -56,9 +56,9 @@ Per class (test mask AP50-95): Cardboard 50.4 · Fabrics 36.8 · Glass 67.2 · M
 | R0 | baseline | 55.69 | 52.02 | — | 59.74 |
 | R1 | high-res masks | 54.76 | 51.62 | −0.41 | 61.08 |
 | R2 | SAM 2.1 copy-paste | **56.46** | 51.88 | −0.14 | **63.65** |
-| R3 | R1 + R2 | **TBD** | **TBD** | **TBD** | **TBD** |
+| R3 | R1 + R2 | 55.88 | 51.07 | −0.95 | 60.23 |
 
-Gate rule fixed before seeing test: keep a component only if it raises **val** mask mAP50-95. R1 lowers val by 0.94 → dropped (it does raise mAP50 by +1.5 and mIoU by +1.3: sharper masks, but not at high IoU). R2 raises val by +0.77 → kept. **Final model = R2_fmcp seed 0** (frozen 05:25, `deploy/models/final/best.pt` + `best.onnx`). R3 (R1 + R2) is reported for the ablation only: it re-adds a component that failed the gate.
+Gate rule fixed before seeing test: keep a component only if it raises **val** mask mAP50-95. R1 lowers val by 0.94 → dropped (it does raise mAP50 by +1.5 and mIoU by +1.3: sharper masks, but not at high IoU). R2 raises val by +0.77 → kept. **Final model = R2_fmcp seed 0** (frozen 05:25, `deploy/models/final/best.pt` + `best.onnx`). R3 (R1 + R2) is reported for the ablation only: it re-adds a component that failed the gate, and indeed scores below R2 on val (55.88 vs 56.46) and test (51.07): high-res mask supervision hurts even with copy-paste.
 With the jury's evaluator (pycocotools, `tables/p3_generalization.csv`) R2 beats R0 on test by **+0.51** (51.83 vs 51.32); the largest gain is mask quality: test mIoU **+3.9** (63.65 vs 59.74).
 
 <img src="../figures/p3_ablation.png" style="width:70%"><p align="center"><i>Figure 3 — ablation, test mask mAP50-95 and mIoU per row.</i></p>
