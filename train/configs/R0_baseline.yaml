@@ -1,0 +1,4 @@
+# P2 baseline: YOLO11n-seg, Ultralytics defaults, balanced data (repeat-factor list), no foundation model.
+model: train/weights/yolo11n-seg.pt
+data: rayen5d.yaml
+train: {}

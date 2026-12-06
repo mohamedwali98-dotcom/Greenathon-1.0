@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plage de Rejiche 3D (Mahdia) — Google Maps 3D + Thermal LWIR + Real-Scale Litter</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- SVG Radiometric Ironbow LUT matching YOSEEN LWIR palette (Deep Blue -> Purple -> Magenta -> Orange -> Yellow -> White) -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="thermal-ironbow-lut" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="
+          0.299 0.587 0.114 0 0
+          0.299 0.587 0.114 0 0
+          0.299 0.587 0.114 0 0
+          0     0     0     1 0" />
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.02 0.10 0.36 0.68 0.90 1.00 1.00 1.00 1.00" />
+          <feFuncG type="table" tableValues="0.00 0.00 0.01 0.04 0.16 0.44 0.76 0.95 1.00" />
+          <feFuncB type="table" tableValues="0.42 0.64 0.68 0.52 0.18 0.02 0.02 0.52 0.96" />
+        </feComponentTransfer>
+      </filter>
+      <filter id="thermal-whitehot-lut" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncR type="linear" slope="1.25" intercept="-0.08" />
+          <feFuncG type="linear" slope="1.25" intercept="-0.08" />
+          <feFuncB type="linear" slope="1.25" intercept="-0.08" />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+
+  <div id="map-wrapper">
+    <div id="map-container"></div>
+  </div>
+
+  <!-- Thermal Colorbar Legend (visible in Thermal IR modes) -->
+  <div id="thermal-legend" class="thermal-legend hidden">
+    <div class="legend-title">LWIR 8–14 µm Apparent Temp</div>
+    <div class="legend-bar-wrap">
+      <div id="legend-bar" class="legend-bar ironbow"></div>
+      <div class="legend-ticks">
+        <span>65°C · Black Plastic / Rubber</span>
+        <span>50°C · PET / Dark Fabric / Rope</span>
+        <span>40°C · Dry Sand / Cardboard / Wood</span>
+        <span>33°C · Glass / Wet Sand</span>
+        <span>10°C · Bare Metal Cans (Low ε) / Sea</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key Setup Modal -->
+  <div id="api-key-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>Connect Google Maps Platform 3D API</h2>
+      <p>
+        Streams the real 3D geometry of <strong>Plage de Rejiche (Mahdia, Tunisia)</strong>
+        via the <strong>Maps JavaScript API (<code>maps3d</code>)</strong> and
+        <strong>Places API (New)</strong>, populated with 29 real-scale
+        <code>TUN-MED-MAR-UAV-LITTER</code> 3D models &amp; physics-based LWIR thermal colors.
+      </p>
+      <div class="info-box">
+        <strong>Zero-cost prototyping:</strong> Mint a free
+        <a href="https://mapsplatform.google.com/maps-demo-key?utm_campaign=gmp_git_agentskills_v1" target="_blank" rel="noopener">Maps Demo Key</a>
+        or create a restricted key in the
+        <a href="https://console.cloud.google.com/google/maps-apis/credentials?utm_campaign=gmp_git_agentskills_v1" target="_blank" rel="noopener">Google Cloud Console</a>
+        (enable <em>Maps JavaScript API</em> &amp; <em>Places API (New)</em>).
+      </div>
+      <label for="api-key-input">Google Maps API Key (saved locally in browser only):</label>
+      <input id="api-key-input" type="password" placeholder="AIza..." autocomplete="off" />
+      <div class="modal-actions">
+        <button id="btn-launch-map" class="primary">Launch 3D Rejiche Beach</button>
+      </div>
+      <p class="tos-note">
+        Subject to <a href="https://cloud.google.com/maps-platform/terms?utm_campaign=gmp_git_agentskills_v1" target="_blank" rel="noopener">Google Maps Platform Terms of Service</a>.
+        Google Maps 3D imagery/tiles are for interactive visualization only and must not be scraped or used to train ML/AI models.
+      </p>
+    </div>
+  </div>
+
+  <!-- Floating HUD Control Panel -->
+  <aside id="hud" class="hud hidden">
+    <div class="hud-header">
+      <div>
+        <h1 id="place-title">Plage de Rejiche (3D)</h1>
+        <p id="place-subtitle" class="muted">Resolving live via Google Places API (New)...</p>
+      </div>
+      <button id="btn-collapse" title="Toggle Panel">−</button>
+    </div>
+
+    <div id="hud-body">
+      <div class="stat-grid">
+        <div class="stat">
+          <span class="stat-label">Beach Area</span>
+          <span id="stat-area" class="stat-val">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Total Items</span>
+          <span id="stat-count" class="stat-val">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Avg Density</span>
+          <span id="stat-density" class="stat-val">—</span>
+        </div>
+      </div>
+
+      <!-- SENSOR & CAMERA -->
+      <section class="panel-sec">
+        <div class="sec-title">Camera &amp; Thermal LWIR Mode</div>
+        <div class="btn-row">
+          <button class="chip active" data-sensor="rgb">RGB</button>
+          <button class="chip" data-sensor="ironbow">Thermal Ironbow</button>
+          <button class="chip" data-sensor="whitehot">White-Hot</button>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button class="chip active" data-mode="SATELLITE">Satellite 3D</button>
+          <button class="chip" data-mode="HYBRID">Hybrid</button>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button class="chip" data-cam="overview">Beach Overview</button>
+          <button class="chip" data-cam="closeup">1:1 Close-Up</button>
+          <button class="chip" data-cam="nadir">Top-Down</button>
+        </div>
+      </section>
+
+      <!-- SELECTED AREA CONTROL -->
+      <section class="panel-sec">
+        <div class="sec-title">
+          Selected Beach Area
+          <label class="toggle-inline">
+            <input id="chk-show-area" type="checkbox" checked />
+            Show Zone
+          </label>
+        </div>
+        <div class="btn-row">
+          <button id="btn-draw-poly" class="secondary">Draw Polygon</button>
+          <button id="btn-finish-poly" class="primary small hidden">Finish</button>
+          <button id="btn-center-view" class="secondary">Move Here</button>
+          <button id="btn-reset-area" class="secondary">Reset</button>
+        </div>
+        <p id="area-status" class="tiny-hint">
+          Pan anywhere and click <strong>Move Here</strong>, or click <strong>Draw Polygon</strong> (3+ points on the sand).
+        </p>
+        <div id="strip-sliders" class="slider-group">
+          <div class="slider-row">
+            <span>Length</span>
+            <input id="sl-length" type="range" min="40" max="1500" step="20" value="320" />
+            <span id="val-length" class="val-pill">320 m</span>
+          </div>
+          <div class="slider-row">
+            <span>Width</span>
+            <input id="sl-width" type="range" min="8" max="120" step="2" value="30" />
+            <span id="val-width" class="val-pill">30 m</span>
+          </div>
+          <div class="slider-row">
+            <span>Angle</span>
+            <input id="sl-angle" type="range" min="0" max="355" step="5" value="162" />
+            <span id="val-angle" class="val-pill">162°</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VARIABLE SPATIAL DISTRIBUTION -->
+      <section class="panel-sec">
+        <div class="sec-title">Spatial Distribution Across Areas</div>
+        <div class="btn-row">
+          <button class="chip active" data-dist="hotspots">Natural Hotspots</button>
+          <button class="chip" data-dist="wrack">Shoreline Wrack</button>
+          <button class="chip" data-dist="grid">Uniform</button>
+        </div>
+        <div id="hotspot-controls" class="slider-group">
+          <div class="slider-row">
+            <span>Hotspots</span>
+            <input id="sl-hotspots" type="range" min="2" max="8" step="1" value="4" />
+            <span id="val-hotspots" class="val-pill">4</span>
+          </div>
+          <div class="slider-row">
+            <span>Cluster</span>
+            <input id="sl-cluster" type="range" min="0" max="100" step="5" value="70" />
+            <span id="val-cluster" class="val-pill">70%</span>
+          </div>
+          <div class="btn-row">
+            <button id="btn-add-hotspot" class="secondary">Click Map to Add Hotspot</button>
+            <button id="btn-clear-hotspots" class="secondary">Auto Hotspots</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOTAL COUNT & PER-CLASS DENSITY -->
+      <section class="panel-sec">
+        <div class="sec-title">
+          Number of Items &amp; Per-Class Control
+          <span id="density-label" class="accent">84 items</span>
+        </div>
+        <div class="slider-row">
+          <span>Total #</span>
+          <input id="sl-total" type="range" min="7" max="240" step="1" value="84" />
+          <span id="val-total" class="val-pill">84</span>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button id="btn-preset-equal" class="secondary">Equal</button>
+          <button id="btn-preset-real" class="secondary">TUN-MED Real</button>
+          <button id="btn-preset-zero" class="secondary">Clear (0)</button>
+          <button id="btn-rescatter" class="secondary">Shuffle</button>
+        </div>
+        <div id="class-sliders" class="class-slider-list"></div>
+      </section>
+
+      <!-- MODEL SCALE -->
+      <section class="panel-sec">
+        <div class="sec-title">
+          Model Scale <span id="scale-label" class="accent">1× True Real Size</span>
+        </div>
+        <div class="btn-row">
+          <button class="chip active" data-scale="1">1× Real</button>
+          <button class="chip" data-scale="2">2×</button>
+          <button class="chip" data-scale="4">4×</button>
+          <button class="chip" data-scale="8">8×</button>
+        </div>
+      </section>
+
+      <div class="hud-footer">
+        <button id="btn-change-key" class="link-btn">Change API Key</button>
+        <span class="muted">Click any 3D item for size &amp; LWIR info</span>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

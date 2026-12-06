@@ -1,0 +1,5 @@
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+matplotlib==3.11.2
+pytest==9.2.0
+# optional, for --detector ultralytics: ultralytics (same version as train/)

@@ -1,0 +1,15 @@
+# Training budget shared by every ablation row and seed (P2 justification, P7 reproducibility).
+model: yolo11n-seg.pt          # COCO-pretrained; best published mask mAP on TUN-MED-MAR-UAV-LITTER, 2.9 M params, fits a phone GPU at 640
+imgsz: 640                     # = jury input size; dataset already 640x640
+epochs: 25                     # largest budget that lets the 4 ablation rows finish overnight on one RTX 3050 (~60 min/run)
+batch: 16
+workers: 3                     # 15 GB RAM laptop
+optimizer: auto                # Ultralytics default; all other hyper-parameters at default
+seeds: {ablation: [0], extra: [1, 2]}   # deterministic=True, seed passed to Ultralytics
+data: data/balanced_dataset/dataset_yolo_seg_5D   # Rayen's balanced 5D set; FM rows add 1,472 SAM 2.1 copy-paste images
+selection: best val mask mAP50-95 (never test)
+rows:
+  R0_baseline: defaults
+  R1_hires:    {mask_ratio: 2, overlap_mask: false}   # dropped at Gate 3 (val -0.94)
+  R2_fmcp:     SAM 2.1 copy-paste data (fm/sam_copypaste.py --seed 0)
+  R3_full:     R1 + R2

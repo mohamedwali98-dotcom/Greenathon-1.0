@@ -1,0 +1,11 @@
+train: images/train
+val: images/valid
+test: images/test
+names:
+  0: Cardboar
+  1: Fabrics
+  2: Glass
+  3: Metal
+  4: Other
+  5: Plastic
+  6: Wood

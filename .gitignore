@@ -1,5 +1,9 @@
 # Editor / tool lock and backup files
 ~$*
 *.blend1
+# Local environment secrets & Python caches
+.env
+__pycache__/
+*.pyc
 # Local Claude session state
 .no-amnesia/

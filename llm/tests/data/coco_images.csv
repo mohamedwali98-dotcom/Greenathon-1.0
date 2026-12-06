@@ -1,0 +1,3 @@
+image_id,flight_id,timestamp,zone,lat,lon,gsd_cm_px,dist_to_water_m
+1,R1,2026-12-06T08:00:00,Z1,35.24000,11.14350,0.5,12
+2,R1,2026-12-06T08:00:03,Z2,35.24100,11.14450,0.5,

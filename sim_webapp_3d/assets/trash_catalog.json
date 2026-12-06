@@ -1,0 +1,527 @@
+{
+  "total_models": 29,
+  "models": [
+    {
+      "id": "cb_box_open",
+      "file": "01_cardboard_box_open.glb",
+      "global_id": 0,
+      "global_class": "Cardboard",
+      "sub_id": 14,
+      "sub_class": "Cardboard box",
+      "sub_class_fr": "Boîte en carton",
+      "temp_c": 40.5,
+      "emissivity": 0.91,
+      "dimensions_cm": {
+        "length": 55.5,
+        "width": 43.1,
+        "height": 23.0
+      },
+      "apparent_temp_c": 37.2,
+      "file_size_bytes": 8936
+    },
+    {
+      "id": "cb_milk_carton",
+      "file": "02_cardboard_milk_carton.glb",
+      "global_id": 0,
+      "global_class": "Cardboard",
+      "sub_id": 12,
+      "sub_class": "Cardboard packet",
+      "sub_class_fr": "Paquet en carton",
+      "temp_c": 39.5,
+      "emissivity": 0.9,
+      "dimensions_cm": {
+        "length": 7.2,
+        "width": 21.2,
+        "height": 8.1
+      },
+      "apparent_temp_c": 36.0,
+      "file_size_bytes": 6536
+    },
+    {
+      "id": "cb_pizza_box",
+      "file": "03_cardboard_pizza_box.glb",
+      "global_id": 0,
+      "global_class": "Cardboard",
+      "sub_id": 14,
+      "sub_class": "Cardboard box",
+      "sub_class_fr": "Boîte en carton",
+      "temp_c": 41.0,
+      "emissivity": 0.91,
+      "dimensions_cm": {
+        "length": 32.6,
+        "width": 35.0,
+        "height": 10.6
+      },
+      "apparent_temp_c": 37.7,
+      "file_size_bytes": 7164
+    },
+    {
+      "id": "cb_sheet",
+      "file": "04_cardboard_sheet_torn.glb",
+      "global_id": 0,
+      "global_class": "Cardboard",
+      "sub_id": 13,
+      "sub_class": "Cardboard paper",
+      "sub_class_fr": "Papier carton",
+      "temp_c": 40.5,
+      "emissivity": 0.91,
+      "dimensions_cm": {
+        "length": 42.0,
+        "width": 28.6,
+        "height": 3.6
+      },
+      "apparent_temp_c": 37.2,
+      "file_size_bytes": 7404
+    },
+    {
+      "id": "cb_cigarette_pack",
+      "file": "05_cigarette_pack.glb",
+      "global_id": 0,
+      "global_class": "Cardboard",
+      "sub_id": 15,
+      "sub_class": "Cigarette pack",
+      "sub_class_fr": "Paquet de cigarettes",
+      "temp_c": 41.5,
+      "emissivity": 0.9,
+      "dimensions_cm": {
+        "length": 5.6,
+        "width": 8.8,
+        "height": 2.4
+      },
+      "apparent_temp_c": 37.8,
+      "file_size_bytes": 4212
+    },
+    {
+      "id": "fab_tshirt",
+      "file": "06_fabric_tshirt.glb",
+      "global_id": 1,
+      "global_class": "Fabrics",
+      "sub_id": 11,
+      "sub_class": "Fabric / underwear",
+      "sub_class_fr": "Tissu / lingerie",
+      "temp_c": 54.5,
+      "emissivity": 0.93,
+      "dimensions_cm": {
+        "length": 43.3,
+        "width": 50.8,
+        "height": 10.3
+      },
+      "apparent_temp_c": 51.0,
+      "file_size_bytes": 58936
+    },
+    {
+      "id": "fab_towel",
+      "file": "07_fabric_beach_towel.glb",
+      "global_id": 1,
+      "global_class": "Fabrics",
+      "sub_id": 11,
+      "sub_class": "Fabric / underwear",
+      "sub_class_fr": "Tissu / lingerie",
+      "temp_c": 52.0,
+      "emissivity": 0.93,
+      "dimensions_cm": {
+        "length": 71.1,
+        "width": 56.0,
+        "height": 7.5
+      },
+      "apparent_temp_c": 48.6,
+      "file_size_bytes": 45132
+    },
+    {
+      "id": "fab_cloth_scrap",
+      "file": "08_fabric_cloth_scrap.glb",
+      "global_id": 1,
+      "global_class": "Fabrics",
+      "sub_id": 11,
+      "sub_class": "Fabric / underwear",
+      "sub_class_fr": "Tissu / lingerie",
+      "temp_c": 42.5,
+      "emissivity": 0.92,
+      "dimensions_cm": {
+        "length": 33.6,
+        "width": 30.1,
+        "height": 6.7
+      },
+      "apparent_temp_c": 39.4,
+      "file_size_bytes": 32256
+    },
+    {
+      "id": "glass_bottle_green",
+      "file": "09_glass_bottle_green.glb",
+      "global_id": 2,
+      "global_class": "Glass",
+      "sub_id": 7,
+      "sub_class": "Glass bottle",
+      "sub_class_fr": "Bouteille en verre",
+      "temp_c": 36.5,
+      "emissivity": 0.92,
+      "dimensions_cm": {
+        "length": 7.7,
+        "width": 29.5,
+        "height": 7.7
+      },
+      "apparent_temp_c": 33.9,
+      "file_size_bytes": 15324
+    },
+    {
+      "id": "glass_bottle_amber",
+      "file": "10_glass_bottle_amber.glb",
+      "global_id": 2,
+      "global_class": "Glass",
+      "sub_id": 7,
+      "sub_class": "Glass bottle",
+      "sub_class_fr": "Bouteille en verre",
+      "temp_c": 37.5,
+      "emissivity": 0.92,
+      "dimensions_cm": {
+        "length": 6.3,
+        "width": 23.0,
+        "height": 6.3
+      },
+      "apparent_temp_c": 34.8,
+      "file_size_bytes": 12624
+    },
+    {
+      "id": "glass_broken_shards",
+      "file": "11_broken_glass_shards.glb",
+      "global_id": 2,
+      "global_class": "Glass",
+      "sub_id": 8,
+      "sub_class": "Broken glass",
+      "sub_class_fr": "Bris / éclat de verre",
+      "temp_c": 36.2,
+      "emissivity": 0.92,
+      "dimensions_cm": {
+        "length": 17.0,
+        "width": 21.9,
+        "height": 0.8
+      },
+      "apparent_temp_c": 33.6,
+      "file_size_bytes": 7100
+    },
+    {
+      "id": "metal_can_intact",
+      "file": "12_metal_can_intact.glb",
+      "global_id": 3,
+      "global_class": "Metal",
+      "sub_id": 9,
+      "sub_class": "Metal can",
+      "sub_class_fr": "Canette en métal",
+      "temp_c": 45.5,
+      "emissivity": 0.28,
+      "dimensions_cm": {
+        "length": 6.6,
+        "width": 11.6,
+        "height": 6.6
+      },
+      "apparent_temp_c": 15.6,
+      "file_size_bytes": 14984
+    },
+    {
+      "id": "metal_can_crushed",
+      "file": "13_metal_can_crushed.glb",
+      "global_id": 3,
+      "global_class": "Metal",
+      "sub_id": 9,
+      "sub_class": "Metal can",
+      "sub_class_fr": "Canette en métal",
+      "temp_c": 44.5,
+      "emissivity": 0.16,
+      "dimensions_cm": {
+        "length": 6.2,
+        "width": 11.6,
+        "height": 7.9
+      },
+      "apparent_temp_c": 10.5,
+      "file_size_bytes": 14988
+    },
+    {
+      "id": "metal_tin_food_can",
+      "file": "14_metal_tin_food_can.glb",
+      "global_id": 3,
+      "global_class": "Metal",
+      "sub_id": 9,
+      "sub_class": "Metal can",
+      "sub_class_fr": "Canette en métal",
+      "temp_c": 45.0,
+      "emissivity": 0.22,
+      "dimensions_cm": {
+        "length": 7.8,
+        "width": 7.8,
+        "height": 11.0
+      },
+      "apparent_temp_c": 13.0,
+      "file_size_bytes": 13800
+    },
+    {
+      "id": "metal_scrap_parts",
+      "file": "15_metal_scrap_parts.glb",
+      "global_id": 3,
+      "global_class": "Metal",
+      "sub_id": 10,
+      "sub_class": "Metal parts",
+      "sub_class_fr": "Pièces métalliques",
+      "temp_c": 48.0,
+      "emissivity": 0.38,
+      "dimensions_cm": {
+        "length": 34.9,
+        "width": 9.3,
+        "height": 11.7
+      },
+      "apparent_temp_c": 20.7,
+      "file_size_bytes": 3860
+    },
+    {
+      "id": "other_rope_teal",
+      "file": "16_marine_rope_coil_teal.glb",
+      "global_id": 4,
+      "global_class": "Other",
+      "sub_id": 19,
+      "sub_class": "Ropes",
+      "sub_class_fr": "Cordes",
+      "temp_c": 51.5,
+      "emissivity": 0.91,
+      "dimensions_cm": {
+        "length": 42.5,
+        "width": 40.3,
+        "height": 4.6
+      },
+      "apparent_temp_c": 47.2,
+      "file_size_bytes": 26996
+    },
+    {
+      "id": "other_rope_hemp",
+      "file": "17_marine_rope_hemp.glb",
+      "global_id": 4,
+      "global_class": "Other",
+      "sub_id": 19,
+      "sub_class": "Ropes",
+      "sub_class_fr": "Cordes",
+      "temp_c": 42.0,
+      "emissivity": 0.9,
+      "dimensions_cm": {
+        "length": 49.2,
+        "width": 46.0,
+        "height": 4.8
+      },
+      "apparent_temp_c": 38.2,
+      "file_size_bytes": 26976
+    },
+    {
+      "id": "other_rubber_flipflop",
+      "file": "18_rubber_flipflop.glb",
+      "global_id": 4,
+      "global_class": "Other",
+      "sub_id": 19,
+      "sub_class": "Ropes / Rubber debris",
+      "sub_class_fr": "Autres déchets (tong)",
+      "temp_c": 57.5,
+      "emissivity": 0.93,
+      "dimensions_cm": {
+        "length": 27.0,
+        "width": 10.7,
+        "height": 6.0
+      },
+      "apparent_temp_c": 53.8,
+      "file_size_bytes": 4684
+    },
+    {
+      "id": "plastic_bottle_1500ml",
+      "file": "19_plastic_bottle_1500ml.glb",
+      "global_id": 5,
+      "global_class": "Plastic",
+      "sub_id": 1,
+      "sub_class": "Plastic bottle",
+      "sub_class_fr": "Bouteille en plastique",
+      "temp_c": 53.0,
+      "emissivity": 0.91,
+      "dimensions_cm": {
+        "length": 8.9,
+        "width": 31.0,
+        "height": 8.9
+      },
+      "apparent_temp_c": 48.6,
+      "file_size_bytes": 19948
+    },
+    {
+      "id": "plastic_bottle_crushed",
+      "file": "20_plastic_bottle_crushed.glb",
+      "global_id": 5,
+      "global_class": "Plastic",
+      "sub_id": 1,
+      "sub_class": "Plastic bottle",
+      "sub_class_fr": "Bouteille en plastique",
+      "temp_c": 54.0,
+      "emissivity": 0.91,
+      "dimensions_cm": {
+        "length": 6.5,
+        "width": 21.0,
+        "height": 7.6
+      },
+      "apparent_temp_c": 49.5,
+      "file_size_bytes": 14188
+    },
+    {
+      "id": "plastic_bottle_cap",
+      "file": "21_plastic_bottle_cap.glb",
+      "global_id": 5,
+      "global_class": "Plastic",
+      "sub_id": 2,
+      "sub_class": "Bottle cap",
+      "sub_class_fr": "Bouchon de bouteille",
+      "temp_c": 55.5,
+      "emissivity": 0.92,
+      "dimensions_cm": {
+        "length": 3.1,
+        "width": 3.1,
+        "height": 1.6
+      },
+      "apparent_temp_c": 51.4,
+      "file_size_bytes": 4540
+    },
+    {
+      "id": "plastic_bag_black",
+      "file": "22_plastic_bag_black.glb",
+      "global_id": 5,
+      "global_class": "Plastic",
+      "sub_id": 3,
+      "sub_class": "Plastic bag",
+      "sub_class_fr": "Sac en plastique",
+      "temp_c": 62.0,
+      "emissivity": 0.93,
+      "dimensions_cm": {
+        "length": 66.1,
+        "width": 38.7,
+        "height": 19.2
+      },
+      "apparent_temp_c": 57.9,
+      "file_size_bytes": 32260
+    },
+    {
+      "id": "plastic_bag_blue",
+      "file": "23_plastic_bag_blue.glb",
+      "global_id": 5,
+      "global_class": "Plastic",
+      "sub_id": 3,
+      "sub_class": "Plastic bag",
+      "sub_class_fr": "Sac en plastique",
+      "temp_c": 55.0,
+      "emissivity": 0.91,
+      "dimensions_cm": {
+        "length": 39.9,
+        "width": 41.9,
+        "height": 15.5
+      },
+      "apparent_temp_c": 50.4,
+      "file_size_bytes": 32256
+    },
+    {
+      "id": "plastic_wrapper_foil",
+      "file": "24_plastic_wrapper_foil.glb",
+      "global_id": 5,
+      "global_class": "Plastic",
+      "sub_id": 4,
+      "sub_class": "Plastic wrapper",
+      "sub_class_fr": "Emballage en plastique",
+      "temp_c": 50.0,
+      "emissivity": 0.35,
+      "dimensions_cm": {
+        "length": 22.0,
+        "width": 15.0,
+        "height": 2.6
+      },
+      "apparent_temp_c": 20.1,
+      "file_size_bytes": 12988
+    },
+    {
+      "id": "plastic_cup_disposable",
+      "file": "25_plastic_cup_disposable.glb",
+      "global_id": 5,
+      "global_class": "Plastic",
+      "sub_id": 5,
+      "sub_class": "Plastic cup",
+      "sub_class_fr": "Gobelet en plastique",
+      "temp_c": 39.5,
+      "emissivity": 0.88,
+      "dimensions_cm": {
+        "length": 8.6,
+        "width": 11.5,
+        "height": 8.6
+      },
+      "apparent_temp_c": 35.2,
+      "file_size_bytes": 11480
+    },
+    {
+      "id": "plastic_crate_container",
+      "file": "26_plastic_jerrycan_crate.glb",
+      "global_id": 5,
+      "global_class": "Plastic",
+      "sub_id": 6,
+      "sub_class": "Other plastic",
+      "sub_class_fr": "Autre format de plastique",
+      "temp_c": 55.0,
+      "emissivity": 0.92,
+      "dimensions_cm": {
+        "length": 39.6,
+        "width": 27.8,
+        "height": 24.0
+      },
+      "apparent_temp_c": 50.9,
+      "file_size_bytes": 12904
+    },
+    {
+      "id": "wood_fish_crate",
+      "file": "27_wooden_fish_crate.glb",
+      "global_id": 6,
+      "global_class": "Wood",
+      "sub_id": 16,
+      "sub_class": "Wooden box",
+      "sub_class_fr": "Boîte en bois",
+      "temp_c": 41.5,
+      "emissivity": 0.89,
+      "dimensions_cm": {
+        "length": 50.5,
+        "width": 32.9,
+        "height": 22.0
+      },
+      "apparent_temp_c": 37.4,
+      "file_size_bytes": 11604
+    },
+    {
+      "id": "wood_planks_pieces",
+      "file": "28_wood_planks_pieces.glb",
+      "global_id": 6,
+      "global_class": "Wood",
+      "sub_id": 17,
+      "sub_class": "Wood pieces",
+      "sub_class_fr": "Tronçons de bois",
+      "temp_c": 41.0,
+      "emissivity": 0.89,
+      "dimensions_cm": {
+        "length": 62.0,
+        "width": 25.6,
+        "height": 4.3
+      },
+      "apparent_temp_c": 36.9,
+      "file_size_bytes": 3156
+    },
+    {
+      "id": "wood_trunk_section",
+      "file": "29_tree_trunk_section.glb",
+      "global_id": 6,
+      "global_class": "Wood",
+      "sub_id": 18,
+      "sub_class": "Tree trunk sections",
+      "sub_class_fr": "Tronçons d'arbre",
+      "temp_c": 40.0,
+      "emissivity": 0.9,
+      "dimensions_cm": {
+        "length": 85.0,
+        "width": 24.0,
+        "height": 19.3
+      },
+      "apparent_temp_c": 36.4,
+      "file_size_bytes": 14720
+    }
+  ]
+}

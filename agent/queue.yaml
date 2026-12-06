@@ -1,0 +1,15 @@
+# Run queue for the P3 ablation (exp names = train/configs/<exp>.yaml). Finished runs are skipped.
+# Seed 0 of every row first (complete ablation table early), then extra seeds of the baseline and the full model.
+rows:
+  - exp: R0_baseline
+    seeds: [0]
+  - exp: R1_hires
+    seeds: [0]
+  - exp: R2_fmcp
+    seeds: [0]
+  - exp: R3_full
+    seeds: [0]
+  - exp: R0_baseline
+    seeds: [1, 2]
+  - exp: R2_fmcp
+    seeds: [1, 2]
