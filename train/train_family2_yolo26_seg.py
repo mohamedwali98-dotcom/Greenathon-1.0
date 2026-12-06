@@ -8,13 +8,13 @@ on VALID and unseen TEST, then generates a head-to-head Family 2 vs Family 1 rep
 
 Usage:
   1) Fastest apples-to-apples match to F1_baseline_s42 (~40-45 min on RTX 4050):
-     python train_family2_yolo26_seg.py --preset nano_fast --epochs 50 --device 0
+     python train/train_family2_yolo26_seg.py --preset nano_fast --epochs 50 --device 0
 
   2) Tuned Nano targeting Other/Fabrics & Wood mask boundary (~65-75 min):
-     python train_family2_yolo26_seg.py --preset nano_tuned --epochs 70 --device 0
+     python train/train_family2_yolo26_seg.py --preset nano_tuned --epochs 70 --device 0
 
   3) Higher-capacity Small model (~95-110 min, batch=8 for 6 GB VRAM):
-     python train_family2_yolo26_seg.py --preset small_hq --epochs 70 --device 0
+     python train/train_family2_yolo26_seg.py --preset small_hq --epochs 70 --device 0
 """
 
 import argparse
@@ -233,7 +233,7 @@ def write_comparison_report(f2_records: list[dict], f1_json: Path, out_dir: Path
 # ---------------------------------------------------------------------------
 def main():
     parser = argparse.ArgumentParser(description="Family 2 (YOLO26-seg NMS-Free) Training & Evaluation")
-    parser.add_argument("--data", type=Path, default=Path("./p1_prob5_results/dataset_yolo_seg_5D/data.yaml"))
+    parser.add_argument("--data", type=Path, default=Path("./data/balanced_dataset/dataset_yolo_seg_5D/data.yaml"))
     parser.add_argument("--preset", choices=list(PRESETS.keys()), default="nano_fast")
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--batch", type=int, default=None, help="Overrides preset batch size if set")
@@ -242,7 +242,7 @@ def main():
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--device", type=str, default="0" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--project", type=Path, default=Path("./runs_family2"))
-    parser.add_argument("--f1_results", type=Path, default=Path("./runs_family1/family1_results.json"))
+    parser.add_argument("--f1_results", type=Path, default=Path("./train/runs_family1/family1_results.json"))
     args = parser.parse_args()
 
     if not args.data.exists():

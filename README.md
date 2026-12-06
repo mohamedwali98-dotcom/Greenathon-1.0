@@ -90,16 +90,23 @@ Tie-break: best test mask mAP, then best FPS level.
 ```
 WINNING_PLAN.md          main plan (start here)
 README.md
-data/      Rayen  — stats, leakage audit, balancing (no images in git)
-fm/        Rayen  — SAM 2 / DINOv2 / OWLv2 teacher methods
+data/      Rayen  — stats, leakage audit, balancing
+└── balanced_dataset/   the balanced 5D dataset (COCO + YOLO-seg) + its QA plots
+fm/        Rayen  — SAM 2 / DINOv2 / OWLv2 teacher methods (weights/ = sam2.1_t.pt)
 train/     Ayoub  — run_exp.py, configs, Kaggle template
+├── train_family1_yolo11_seg.py · train_family2_yolo26_seg.py
+├── weights/        pretrained yolo11n-seg.pt
+├── runs/ · runs_family1/   training / val outputs
 eval/      Ayoub  — pycocotools eval, mIoU, stats, submission JSON
 agent/     Wali   — n8n agent, ablation builder, Pareto (P6)
 deploy/    Wali   — phone export, benchmark, power/thermal (P5)
 sim/       Wali   — simulated drone mission (bonus +10)
 llm/       Wali   — local qwen3:4b litter report, RAG + vector DB
 sim_gazebo/ Wali  — Gazebo PID flight sim of our drone
+sim_blender_rejiche/  Blender model of the Rejiche beach
+sim_webapp_3d/        3D web viewer of the mission
 results/   all    — one JSON per run + CSVs (source of every number)
+tables/    all    — P3 ablation / per-class tables
 figures/   all    — report and pitch figures
 report/    Rayen  — report source + final PDF (≤ 10 pages)
 pitch/     Wali   — deck, demo video, results card

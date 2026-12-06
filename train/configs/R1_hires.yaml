@@ -1,5 +1,5 @@
 # + high-resolution mask supervision: prototype loss at 1/2 instead of 1/4 resolution, one mask per instance
 # (no overlap merging between touching items). Zero extra inference cost.
-model: yolo11n-seg.pt
+model: train/weights/yolo11n-seg.pt
 data: rayen5d.yaml
 train: {mask_ratio: 2, overlap_mask: false}

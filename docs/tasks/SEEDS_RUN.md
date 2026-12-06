@@ -14,9 +14,9 @@ PowerShell, from the repo root (`git pull` first). Set `$D` to any folder with ~
 $D = "D:/datasets"
 pip install ultralytics pycocotools
 New-Item -ItemType Directory -Force "$D/rayen" | Out-Null
-Copy-Item -Recurse "the balanced dataset" "$D/rayen/"
+Copy-Item -Recurse "data/balanced_dataset" "$D/rayen/"
 @"
-path: $D/rayen/the balanced dataset/dataset_yolo_seg_5D
+path: $D/rayen/balanced_dataset/dataset_yolo_seg_5D
 train: images/train
 val: images/valid
 test: images/test
