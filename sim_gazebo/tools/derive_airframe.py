@@ -23,7 +23,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 CAD = os.path.join(ROOT, "Cad", "3D modeling")
 OUT_JSON = os.path.join(ROOT, "sim_gazebo", "fc", "vehicle.json")
 OUT_STL = os.path.join(ROOT, "sim_gazebo", "models", "greenathon_quad", "meshes", "quad.stl")
-RHO_CFRP = 1600.0   # kg/m^3, Cad/Choque test/README.md
+RHO_CFRP = 1600.0   # kg/m^3, Cad/Drop test/README.md
 
 # ---- assumptions for parts whose STL is only an outline (state them in sim_gazebo/README.md) ----
 MOTOR_G = 9.0        # 1404-class brushless motor (16 mm can)
@@ -35,7 +35,7 @@ WIRING_G = 10.0      # wires, screws, straps (lumped with avionics)
 W_MAX = 3500.0       # rad/s, loaded top speed of a 1404 motor with a 3.5" prop on 4S
 T_MAX = 3.0          # N per rotor at W_MAX (about 300 g thrust per motor)
 K_M = 0.010          # rotor yaw torque / thrust [m]
-CD, AREA = 0.77, 50.7e-4   # CFD (Cad/Aero dynamic resictance/README.md)
+CD, AREA = 0.77, 50.7e-4   # CFD (Cad/Aerodynamic resistance/README.md)
 
 
 def load(i):
