@@ -1,11 +1,15 @@
-# Run queue = WINNING_PLAN.md §5 M2.8 (ablation row × seed). Row order = table order.
-# Exp names must match train/configs/<exp>.yaml (Ayoub). Edit freely; finished runs are skipped.
+# Run queue for the P3 ablation (exp names = train/configs/<exp>.yaml). Finished runs are skipped.
+# Seed 0 of every row first (complete ablation table early), then extra seeds of the baseline and the full model.
 rows:
   - exp: R0_baseline
-    seeds: [0, 1, 2]
-  - exp: R1_nadir
-    seeds: [0, 1, 2]
+    seeds: [0]
+  - exp: R1_hires
+    seeds: [0]
   - exp: R2_fmcp
-    seeds: [0, 1, 2]
-  - exp: R3_distill
-    seeds: [0, 1, 2, 3, 4]
+    seeds: [0]
+  - exp: R3_full
+    seeds: [0]
+  - exp: R0_baseline
+    seeds: [1, 2]
+  - exp: R3_full
+    seeds: [1, 2]

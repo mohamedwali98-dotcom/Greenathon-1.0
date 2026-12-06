@@ -1,0 +1,4 @@
+# + SAM 2.1 pseudo-annotation copy-paste of rare-class objects (fm/sam_copypaste.py). Zero extra inference cost.
+model: yolo11n-seg.pt
+data: rayen5d_fm.yaml
+train: {}
