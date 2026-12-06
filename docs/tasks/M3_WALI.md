@@ -93,7 +93,7 @@ Conventions: every command runs from the repo root. `E` = epoch budget fixed at 
 - Output: `llm/` code + `results/llm_report.md`. Cut line: if the LLM step fails, ship the statistics + priority table alone.
 
 **M3.13 Gazebo PID flight simulation of our drone (background session; off the critical path)** → pitch demo + bonus realism
-- [ ] Start from the CAO 14.0 stack (`D:/Projects 2026/CAO 14.0/DJI Matrice 400/gazebo_sim`: Gazebo Harmonic in WSL Ubuntu-24.04, cascaded PID, wind and gusts, tuner window, auto-tune) and port it to **our** airframe (`Cad/3D modeling/Assem2` part STLs, CFRP mass, drag from `Cad/Aero dynamic resictance/`).
+- [ ] Start from the CAO 14.0 stack (`D:/Projects 2026/CAO 14.0/DJI Matrice 400/gazebo_sim`: Gazebo Harmonic in WSL Ubuntu-24.04, cascaded PID, wind and gusts, tuner window, auto-tune) and port it to **our** airframe (`Cad/3D modeling/Assem2` part STLs, CFRP mass, drag from `Cad/Aerodynamic resistance/`).
 - [ ] Improvements over CAO 14.0: fly the `sim/` lawnmower survey plan as waypoints (not only step tests), a nadir camera that records frames along the path, PID anti-windup + feed-forward, wind from our CFD drag, a metrics script (path-tracking error, altitude hold inside the 3–7 m band, ground speed ≤ 2 m/s, energy estimate per m²).
 - Output: `sim_gazebo/` + `results/gazebo_*.csv` + `figures/gazebo_*.png` + a short screen recording for the pitch. Cut line: if Gazebo does not fly by Sun 03:30, keep the plots from whatever runs and drop the live demo.
 
