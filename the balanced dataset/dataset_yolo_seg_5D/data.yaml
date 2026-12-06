@@ -1,0 +1,12 @@
+path: C:/Users/admin/Downloads/My First Project.v1i.coco-segmentation/p1_prob5_results/dataset_yolo_seg_5D
+train: images/train
+val: images/valid
+test: images/test
+names:
+  0: Cardboar
+  1: Fabrics
+  2: Glass
+  3: Metal
+  4: Other
+  5: Plastic
+  6: Wood
