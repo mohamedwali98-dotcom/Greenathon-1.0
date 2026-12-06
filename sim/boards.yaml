@@ -1,0 +1,44 @@
+# One board per jury category, YOLO11n-seg at 640x640. status: estimated | measured.
+# Estimates come from docs/HARDWARE_SELECTION.md (5 Dec 2026 research); replace a row with the
+# measured numbers (deploy/phone_bench.py output) and set status: measured.
+boards:
+  - name: Jetson Orin Nano Super
+    category: embedded_gpu
+    chip: 6x Cortex-A78AE + 1024-core Ampere GPU
+    runtime: TensorRT FP16
+    memory: 8 GB LPDDR5
+    fps: 40          # "well above 30 FPS"; conservative point estimate
+    watts: 15        # 15 W power mode
+    masks: true
+    status: estimated
+    source: docs/HARDWARE_SELECTION.md (not owned)
+  - name: Redmi Note 14 Pro+ (our board)
+    category: sbc_phone
+    chip: Snapdragon 7s Gen 3, Adreno 710 GPU
+    runtime: TFLite FP16 GPU delegate
+    memory: 8-12 GB LPDDR4X
+    fps: 15          # "well above 10 FPS on the GPU"; replaced by the phone benchmark
+    watts: 5
+    masks: true
+    status: estimated
+    source: docs/HARDWARE_SELECTION.md, pending deploy/phone_bench.py
+  - name: Raspberry Pi 5
+    category: sbc_phone
+    chip: 4x Cortex-A76 @ 2.4 GHz (CPU only)
+    runtime: NCNN FP16
+    memory: 8 GB LPDDR4X
+    fps: 8.5         # 7-10 FPS estimate (no published seg benchmark)
+    watts: 8
+    masks: true
+    status: estimated
+    source: docs/HARDWARE_SELECTION.md (Ultralytics Pi 5 detect benchmark x seg cost)
+  - name: ESP32-S3
+    category: microcontroller
+    chip: 2x Xtensa LX7 @ 240 MHz
+    runtime: ESP-DL INT8 (detection only)
+    memory: 512 KB SRAM + 8 MB PSRAM
+    fps: 0.18        # YOLO11n detection ~5.6 s per 640 frame; no segmentation support
+    watts: 0.5
+    masks: false
+    status: estimated
+    source: docs/HARDWARE_SELECTION.md (Espressif COCO detect example)

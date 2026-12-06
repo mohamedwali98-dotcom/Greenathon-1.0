@@ -55,3 +55,7 @@ Labels are matched to the world's class names by case-insensitive prefix (`Cardb
 - GNSS error (±1.5 m) dominates localisation error (~0.6–1.1 m mean) and splits some objects into two map points across lines (count error +5–20 %). RTK GNSS would remove most of it.
 - Tiles are pasted without blending, and the mock detector does not look at pixels: the counts measure the *survey geometry*, not the model. With the real model, recall/precision come from the model.
 - Turns are not modelled (constant speed), and the flat ground is at sea level.
+
+## Board simulator (4-corner demo)
+
+`python sim/board_sim.py --weights <best.pt> [--seconds 30] [--live]` runs the model on test images and replays it at four boards' speeds in a 2x2 split screen (Jetson Orin Nano, Redmi phone, Pi 5, ESP32-S3) with each board's card; writes `sim/out/board_demo.mp4`, `figures/boards_demo_frame.png`, `figures/boards_comparison.png`. Board numbers live in `sim/boards.yaml` (`status: estimated | measured`).

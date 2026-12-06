@@ -2,7 +2,7 @@
 
 GREENATHON 1.0 · Challenge 1 · Team: Rayen (data & foundation models), Ayoub (training & evaluation), Wali (embedded, agent, simulation)
 
-> Draft, 6 Dec 2026 05:15. Lines marked **TBD** are filled in at the 06:45 model freeze and after the phone benchmark. Every number comes from a file in the repo; the file is named next to it.
+> Draft, 6 Dec 2026 05:30, final model frozen. Lines marked **TBD** are filled in at the 06:45 model freeze and after the phone benchmark. Every number comes from a file in the repo; the file is named next to it.
 
 ## 1. Problem and why drone images are hard (originality)
 
@@ -24,6 +24,9 @@ State of the art (short): YOLO11-seg is the best published model on this dataset
 - Test never seen in training: train/val/test leakage audit `figures/p1_leakage.png`; our own dHash audit (`results/p1_leak_check.csv`) finds 1 of 262 test images within Hamming ≤ 10 of a train image. G2 = the other 261 images.
 - Mask quality: visual grid `figures/p1_mask_qc_grid.jpg`; SAM 2.1 box-prompt vs polygon IoU over 2,155 train instances, median 0.927 (`results/fm_sam_iou.csv`, `figures/p3_sam_audit.png`).
 
+<img src="../figures/p1_class_balance.png" style="width:78%"><p align="center"><i>Figure 1 — class balance before/after (instances and pixels).</i></p>
+
+
 ## 3. Baseline (P2)
 
 YOLO11n-seg, COCO-pretrained, all Ultralytics defaults, 640×640, 25 epochs, batch 16, seed 0, RTX 3050 6 GB (`params_versions/`).
@@ -41,6 +44,9 @@ Per class (test mask AP50-95): Cardboard 50.4 · Fabrics 36.8 · Glass 67.2 · M
 
 **C2 — SAM 2.1 copy-paste of rare classes.** 1,472 synthetic train images: bank instances pasted onto other beach images with random rotation and scale, balancing the classes (Cardboard 430, Glass 405, Metal 400, Other 396, Fabrics 389, Plastic 388, Wood 355 pasted instances). Zero inference cost. Examples: `figures/p3_copypaste_examples.png`.
 
+<img src="../figures/p3_copypaste_examples.png" style="width:70%"><p align="center"><i>Figure 2 — SAM 2.1 copy-paste examples.</i></p>
+
+
 **Training-side change (control row).** R1 = high-resolution mask supervision (`mask_ratio 2`, no overlap merging).
 
 ### Ablation (seed 0, identical budget; `tables/p3_ablation_full.csv`, `figures/p3_ablation.png`)
@@ -49,10 +55,14 @@ Per class (test mask AP50-95): Cardboard 50.4 · Fabrics 36.8 · Glass 67.2 · M
 |---|---|---|---|---|---|
 | R0 | baseline | 55.69 | 52.02 | — | 59.74 |
 | R1 | high-res masks | 54.76 | 51.62 | −0.41 | 61.08 |
-| R2 | SAM 2.1 copy-paste | **TBD** | **TBD** | **TBD** | **TBD** |
-| R3 | R1 + R2 | **TBD** | **TBD** | **TBD** | **TBD** |
+| R2 | SAM 2.1 copy-paste | **56.46** | 51.88 | −0.14 | **63.65** |
+| R3 | R1 + R2 | 55.88 | 51.07 | −0.95 | 60.23 |
 
-Gate rule fixed before seeing test: keep a component only if it raises **val** mask mAP50-95. R1 lowers val by 0.94 → dropped (it does raise mAP50 by +1.5 and mIoU by +1.3: sharper masks, but not at high IoU). Final model = **TBD** (chosen on val).
+Gate rule fixed before seeing test: keep a component only if it raises **val** mask mAP50-95. R1 lowers val by 0.94 → dropped (it does raise mAP50 by +1.5 and mIoU by +1.3: sharper masks, but not at high IoU). R2 raises val by +0.77 → kept. **Final model = R2_fmcp seed 0** (frozen 05:25, `deploy/models/final/best.pt` + `best.onnx`). R3 (R1 + R2) is reported for the ablation only: it re-adds a component that failed the gate, and indeed scores below R2 on val (55.88 vs 56.46) and test (51.07): high-res mask supervision hurts even with copy-paste.
+With the jury's evaluator (pycocotools, `tables/p3_generalization.csv`) R2 beats R0 on test by **+0.51** (51.83 vs 51.32); the largest gain is mask quality: test mIoU **+3.9** (63.65 vs 59.74).
+
+<img src="../figures/p3_ablation.png" style="width:70%"><p align="center"><i>Figure 3 — ablation, test mask mAP50-95 and mIoU per row.</i></p>
+
 
 ### Seeds (mean ± std, 95 % CI, Welch t-test; `results/seeds_test.csv`)
 
@@ -62,12 +72,14 @@ Gate rule fixed before seeing test: keep a component only if it raises **val** m
 
 | Set | What | R0 | Final |
 |---|---|---|---|
-| G1 | official test (262 images) | 52.02 | **TBD** |
-| G2 | G1 minus near-duplicates of train/val (261) | **TBD** | **TBD** |
+| G1 | official test (262 images), pycocotools | 51.32 | **51.83** |
+| G2 | G1 minus near-duplicates of train/val (261) | 51.31 | **51.83** |
+
+G1 ≈ G2: the one near-duplicate image does not inflate the score.
 
 ## 5. Test score (P4)
 
-Submission `TeamName_predictions.json` (COCO RLE, checked with pycocotools: all image and category ids match the test GT). Final mask mAP50-95 **TBD**, mIoU **TBD**.
+Submission `TeamName_predictions.json` (COCO RLE, checked with pycocotools: all image and category ids match the test GT). Final (R2): mask mAP50-95 **51.83** (pycocotools) / 51.88 (Ultralytics), mIoU **63.65**. File: `results/p4_final/TeamName_predictions.json` (rename to `<NomEquipe>_predictions.json` at upload).
 
 ## 6. Multi-architecture comparison (bonus)
 
@@ -84,15 +96,26 @@ YOLO26 is ~23 % faster end-to-end but 0.4–1.3 points lower on test → YOLO11n
 ## 7. Embedded deployment (P5) — Redmi Note 14 Pro+ (smartphone category)
 
 Export: `.pt` → ONNX (deliverable) and TFLite FP16 / INT8 (phone GPU / CPU), `deploy/export_phone.py`. Benchmark `deploy/phone_bench.py` (TFLite `benchmark_model`, 30 warm-up + 1,024 timed runs at 640×640), power with an inline USB-C meter (`deploy/phone_power.py`).
-FPS, latency p50/p95, RAM, size, W, J/image, FPS/W, temperature, FP16/INT8 accuracy loss: **TBD (phone session)**. Complexity: 2.86 M params, 9.8 GFLOPs at 640 (MACs ≈ GFLOPs / 2).
+FPS, latency p50/p95, RAM, size, W, J/image, FPS/W, temperature, FP16/INT8 accuracy loss: **TBD (phone session)**. Complexity of the final model: 2.86 M params, 9.9 GFLOPs at 640 (9.7 fused) (MACs ≈ GFLOPs / 2).
+
+Board simulator (`sim/board_sim.py`, `figures/boards_comparison.png`, `figures/boards_demo_frame.png`): the final model replayed at the speed of one board per jury category (Jetson Orin Nano, our phone, Pi 5, ESP32-S3) in a 4-corner split screen; speeds are labelled estimated until measured.
+
+<img src="../figures/boards_comparison.png" style="width:85%"><p align="center"><i>Figure 4 — board comparison (FPS with jury level, energy per image).</i></p>
+
 
 ## 8. AI agent (P6)
 
 The agent (`agent/agent.py`, n8n workflow `agent/n8n_workflow.json`, canvas `figures/agent_n8n_canvas.png`) reads `agent/queue.yaml`, launches each run with `train/run_exp.py`, logs parameters, versions and git hash per run (`agent/logs/agent_log.jsonl`), rebuilds the ablation table (`agent/make_ablation.py`) and the accuracy–latency–energy Pareto plot (`agent/pareto.py`, `figures/agent_pareto.png`). It ran the whole overnight ablation unattended.
 
+<img src="../figures/agent_workflow_diagram.png" style="width:70%"><p align="center"><i>Figure 5 — agent workflow.</i></p>
+
+
 ## 9. Simulated UAV mission (bonus)
 
 Gazebo model of our drone (airframe from our CAD and CFD drag) flies a lawnmower survey at 3–7 m with a nadir camera, cascaded PID with feed-forward and anti-windup, wind gusts (`sim_gazebo/`, `figures/gazebo_*`). The survey frames feed the litter map and the local LLM report (qwen3:4b + RAG; every number checked against computed statistics: `llm/`, `results/llm_report.md`).
+
+<img src="../figures/gazebo_path.png" style="width:55%"><p align="center"><i>Figure 6 — simulated survey path in Gazebo.</i></p>
+
 
 ## 10. Reproducibility (P7)
 
