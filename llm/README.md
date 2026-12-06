@@ -101,6 +101,13 @@ Real flights: export the model's COCO predictions (`eval/` / `deploy/` output) a
 - `qwen3:4b` on Ollama is the thinking model: `llm/ollama.py` sends `think: true` so Ollama returns the reasoning in a separate field, which is dropped. With `think: false` the reasoning leaks into the answer. Temperature 0 and seed 0 make reruns give the same text.
 - End-to-end on the fixture takes about 1.5 min on this laptop (4 LLM calls).
 
+## Example report from a drone survey (PDF)
+
+```powershell
+llm/.venv/Scripts/python -m llm.mission_to_detections --mission dashboard/web/data/mission.json
+```
+Takes the litter map of the simulated survey flown with the final model (`alt5m_x1`, 302 de-duplicated objects), cuts the 51.2 x 25.6 m beach into a 4 x 2 grid (row S = shore half, assumed to face the water at the south edge; row D = dune half), runs `llm.report` and prints it to `results/llm_mission/llm_report.pdf` (plus `detections.csv`, `config.yaml`, `llm_priority.csv`, `llm_report.md`). Object area = nearest ground-truth object within 1.5 m, else the median of its class. One flight only, so the change column is n/a. If the llm venv lacks `markdown`, the script prints the one-line `py -3.12` command for the PDF step.
+
 ## Figures for the report
 
 ```powershell
