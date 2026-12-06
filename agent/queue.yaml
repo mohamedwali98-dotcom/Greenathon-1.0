@@ -10,6 +10,10 @@ rows:
   - exp: R3_full
     seeds: [0]
   - exp: R0_baseline
-    seeds: [1, 2]
+    seeds: [1]
   - exp: R2_fmcp
-    seeds: [1, 2]
+    seeds: [1]
+  - exp: R0_baseline
+    seeds: [2]
+  - exp: R2_fmcp
+    seeds: [2]
