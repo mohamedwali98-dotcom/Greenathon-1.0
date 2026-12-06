@@ -4,7 +4,7 @@
     python sim_gazebo/tools/report_figures.py
 writes figures/gazebo_{pid_step_before_after, pid_tracking_before_after, wind_profile, nadir_frames}.png.
 
-"before" = the CAO 14.0-style PID (no feed-forward, no back-calculation anti-windup, unfiltered derivative;
+"before" = the PID upgrades switched off (no feed-forward, no back-calculation anti-windup, unfiltered derivative;
 the integral clamp stays), flown with run_mission.py --gains (see figures/gazebo_CAPTIONS.md);
 "after" = the default gains of fc/control.py. Same mission, same world, same wind settings.
 """
@@ -69,7 +69,8 @@ def step_fig(plt, fig_dir):
             x0, x1 = log["x"][i0 - 1], log["rx"][m][0]
             t = log["t"][m] - log["t"][m][0]
             over, settle, _ = step_metrics(log["t"][m], log["x"][m], x0, x1)
-            ax.plot(t, log["x"][m] - x0, color=col, lw=2, label=f"{label}\n  overshoot {over:.1f} %, settle {settle:.1f} s")
+            st = f"settle {settle:.1f} s" if np.isfinite(settle) else f"not settled in {t[-1]:.0f} s"
+            ax.plot(t, log["x"][m] - x0, color=col, lw=2, label=f"{label}\n  overshoot {over:.1f} %, {st}")
         ax.axhline(x1 - x0, ls="--", color=REF_COLOR, lw=1.3)
         ax.axhspan((x1 - x0) * 0.95, (x1 - x0) * 1.05, color=BAND_COLOR, lw=0)
         ax.set_title(f"2 m x-step at 5 m altitude, {cond}", loc="left")
