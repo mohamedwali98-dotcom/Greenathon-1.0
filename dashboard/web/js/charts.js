@@ -74,8 +74,14 @@ function legend(series, W, m) {
   return s;
 }
 
+function empty(el) {
+  const { W, H } = size(el);
+  svg(el, W, H, `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="${C.muted}">No data</text>`);
+}
+
 // Line chart. series: [{name, pts: [[x, y], ...], color}].
 export function line(el, series, { xLabel = "", yLabel = "" } = {}) {
+  if (!series.some((s) => s.pts.length)) return empty(el);
   const { W, H } = size(el);
   const m = { l: yLabel ? 60 : 46, r: 14, t: series.length > 1 ? 22 : 10, b: xLabel ? 38 : 24 };
   const all = series.flatMap((s) => s.pts);
@@ -94,6 +100,7 @@ export function line(el, series, { xLabel = "", yLabel = "" } = {}) {
 
 // Scatter plot. pts: [{x, y, label, color}].
 export function scatter(el, pts, { xLabel = "", yLabel = "" } = {}) {
+  if (!pts.length) return empty(el);
   const { W, H } = size(el);
   const m = { l: yLabel ? 60 : 46, r: 18, t: 14, b: xLabel ? 38 : 24 };
   const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
