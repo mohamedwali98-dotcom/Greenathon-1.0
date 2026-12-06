@@ -51,7 +51,8 @@ function emit() {
 function loop(now) {
   if (clock.playing) {
     if (last !== null) {
-      clock.t = Math.min(clock.t + ((now - last) / 1000) * clock.speed, clock.duration);
+      const dt = Math.min((now - last) / 1000, 0.25); // no jump after a background tab
+      clock.t = Math.min(clock.t + dt * clock.speed, clock.duration);
       if (clock.t >= clock.duration) clock.playing = false;
       emit();
     }
@@ -97,4 +98,28 @@ export function stateAt(mission, t) {
     coverage: coveredCells.size / (cols * rows),
     done: frames.length > 0 && t >= frames[frames.length - 1].t,
   };
+}
+
+// Mapped items: mission.map holds the deduplicated clusters. A cluster is revealed at its
+// first-seen time = the earliest frame t with a same-class raw det within 1.5 m of it
+// (Infinity if none, or cls < 0). Computed once per mission.
+const firstSeenCache = new WeakMap();
+export function firstSeen(mission) {
+  let ts = firstSeenCache.get(mission);
+  if (ts) return ts;
+  ts = mission.map.map((c) => {
+    if (c.cls < 0) return Infinity;
+    for (const f of mission.frames)
+      for (const d of f.dets)
+        if (d.cls === c.cls && Math.hypot(d.e - c.e, d.n - c.n) <= 1.5) return f.t;
+    return Infinity;
+  });
+  firstSeenCache.set(mission, ts);
+  return ts;
+}
+
+export function mappedAt(mission, t) {
+  let n = 0;
+  for (const ft of firstSeen(mission)) if (ft <= t) n++;
+  return n;
 }

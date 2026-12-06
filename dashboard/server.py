@@ -106,7 +106,7 @@ def make_server(port: int, infer: inf.Infer) -> ThreadingHTTPServer:
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("DASH_PORT", 8090))
+    port = int(os.environ.get("DASH_PORT", 8765))
     srv = make_server(port, inf.Infer())
     print(f"http://127.0.0.1:{port}", flush=True)
     srv.serve_forever()
