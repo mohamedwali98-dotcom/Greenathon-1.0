@@ -14,7 +14,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const f = (v, d = 1) => (v == null || Number.isNaN(+v) ? "–" : (+v).toFixed(d));
 const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, "0") + ":" + s.toFixed(1).padStart(4, "0"); };
 const TAG_REPLAY = `<span class="tag replay">THIS REPLAY · SEED 0</span>`;
-const TAG_BATCH = `<span class="tag replay">BATCH RUN</span>`;
+const TAG_BATCH = `<span class="tag batch">BATCH RUN</span>`;
 
 // Greedy one-to-one matching, same class, nearest first, within RADIUS_M (port of match_to_truth).
 function matchToTruth(gt, pred) {
@@ -67,13 +67,20 @@ export function mount(el, ctx) {
   const zoneRows = R.sim_zone_density.filter((r) => r.run === BATCH_RUN);
   const zoneW = world.w / N_ZONES, zoneArea = zoneW * world.h;
 
-  const clsRows = names.map((n, c) => ({ cells: [
+  const bmax = b5 ? Math.max(1, ...names.flatMap((n) => [b5[`n_gt_${n}`], b5[`n_pred_${n}`]])) : 1;
+  const clsRows = b5 ? names.map((n, c) => ({ cells: [
     `<i class="rp-sw" style="background:${CLASS_COLORS[c]}"></i>${esc(n)}`,
     f(b5[`n_gt_${n}`], 0), f(b5[`n_pred_${n}`], 0),
-    `<span class="rp-bar"><b style="width:${(b5[`n_gt_${n}`] / 140) * 100}%"></b></span>`,
-    `<span class="rp-bar"><b class="p" style="width:${(b5[`n_pred_${n}`] / 140) * 100}%"></b></span>`] }));
-  const gtSum = names.reduce((s, n) => s + b5[`n_gt_${n}`], 0), prSum = names.reduce((s, n) => s + b5[`n_pred_${n}`], 0);
-  clsRows.push({ cells: ["<b>Total</b>", `<b>${f(gtSum, 0)}</b>`, `<b>${f(prSum, 0)}</b>`, "", ""] });
+    `<span class="rp-bar"><b style="width:${(b5[`n_gt_${n}`] / bmax) * 100}%"></b></span>`,
+    `<span class="rp-bar"><b class="p" style="width:${(b5[`n_pred_${n}`] / bmax) * 100}%"></b></span>`] })) : [];
+  if (b5) {
+    const gtSum = names.reduce((s, n) => s + b5[`n_gt_${n}`], 0), prSum = names.reduce((s, n) => s + b5[`n_pred_${n}`], 0);
+    clsRows.push({ cells: ["<b>Total</b>", `<b>${f(gtSum, 0)}</b>`, `<b>${f(prSum, 0)}</b>`, "", ""] });
+  }
+  const clsBlock = b5
+    ? `${table(["Class", "GT", "Predicted", "GT scale", "Predicted scale"], clsRows)}
+          <p class="note">Batch run ${BATCH_RUN} (seed 1), not the replay above. Bars share one scale (max ${bmax} items).</p>`
+    : `<p class="note">No batch data (run ${BATCH_RUN} missing from sim_mission).</p>`;
 
   const altRows = ALT_RUNS.map((k) => sim[k]).filter(Boolean).map((r) => ({ run: r.run, cells: [
     `${r.alt_m} m`, f(r.precision * 100, 1), f(r.recall * 100, 1),
@@ -111,8 +118,7 @@ export function mount(el, ctx) {
       </div>
       <div class="rp-grid">
         <div class="card"><h2>Per-class count: ground truth vs predicted ${TAG_BATCH}</h2>
-          ${table(["Class", "GT", "Predicted", "GT scale", "Predicted scale"], clsRows)}
-          <p class="note">Batch run ${BATCH_RUN} (seed 1), not the replay above. Bars share one scale (140 items).</p></div>
+          ${clsBlock}</div>
         <div class="card"><h2>Altitude comparison ${TAG_BATCH}</h2>
           ${table(["Altitude", "Precision %", "Recall %", "J / m²"], altRows, (r) => r.run === BATCH_RUN)}
           <div id="rp-alt" class="rp-altchart"></div>
@@ -169,7 +175,7 @@ export function mount(el, ctx) {
       const cnt = zoneCounts(), dens = cnt.map((k) => (k / zoneArea) * 100), mx = Math.max(...dens, 1e-9);
       dens.forEach((d, z) => {
         layer.addLayer(L.rectangle([[-world.h, z * zoneW], [0, (z + 1) * zoneW]],
-          { color: C.drone, weight: 1.5, dashArray: "5 4", fillColor: C.drone, fillOpacity: 0.08 + 0.5 * (d / mx) }).bindTooltip(`Zone Z${z + 1}: ${cnt[z]} items, ${d.toFixed(2)} per 100 m²`, { sticky: true, className: "map-tip" }));
+          { color: C.drone, weight: 1.5, dashArray: "5 4", fillColor: C.drone, fillOpacity: 0.08 + 0.27 * (d / mx) }).bindTooltip(`Zone Z${z + 1}: ${cnt[z]} items, ${d.toFixed(2)} per 100 m²`, { sticky: true, className: "map-tip" }));
         layer.addLayer(L.marker([-world.h * 0.06, (z + 0.5) * zoneW], {
           interactive: false, keyboard: false,
           icon: L.divIcon({ className: "rp-zlab", iconSize: [130, 58], iconAnchor: [65, 0], html: `<b>Z${z + 1}</b><span>${d.toFixed(2)} / 100 m²</span><small>${cnt[z]} items</small>` }),

@@ -133,6 +133,11 @@ export function mount(el, ctx) {
       render();
     } catch (e) {
       if (!alive || seq !== st.seq) return;
+      st.res = null; st.img = null;
+      for (const c of [predC, gtC]) c.getContext("2d").clearRect(0, 0, c.width, c.height);
+      gtPane.hidden = true;
+      $("#inf-empty").hidden = false;
+      stats();
       showErr(e.message);
     } finally {
       if (alive && seq === st.seq) $("#inf-busy").hidden = true;
@@ -159,8 +164,14 @@ export function mount(el, ctx) {
   fetch("/api/images").then((r) => r.json()).then((list) => {
     if (!alive) return;
     const gal = $("#inf-gal");
-    gal.innerHTML = list.map((it) =>
-      `<button class="inf-th" data-n="${it.name}" title="${it.name}"><img loading="lazy" src="${it.url}" alt="${it.name}"></button>`).join("");
+    gal.replaceChildren(...list.map((it) => {
+      const b = document.createElement("button");
+      b.className = "inf-th"; b.dataset.n = it.name; b.title = it.name;
+      const im = document.createElement("img");
+      im.loading = "lazy"; im.src = it.url; im.alt = it.name;
+      b.append(im);
+      return b;
+    }));
     gal.addEventListener("click", (e) => {
       const b = e.target.closest(".inf-th"); if (!b) return;
       gal.querySelectorAll(".inf-th.active").forEach((x) => x.classList.remove("active"));

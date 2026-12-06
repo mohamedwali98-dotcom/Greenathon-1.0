@@ -60,6 +60,7 @@ nav a.active svg { color: var(--drone); }
   font: 600 .66rem/1.5 var(--mono); letter-spacing: .08em; color: var(--muted); vertical-align: middle;
 }
 .tag.replay { color: var(--text); border-color: var(--muted); }
+.tag.batch { color: #a78bfa; border-color: rgba(167, 139, 250, .5); }
 .tag.measured { color: var(--base); border-color: rgba(34, 197, 94, .5); }
 .tag.estimated { color: var(--warn); border-color: rgba(251, 191, 36, .5); }
 .detector { color: var(--muted); font: .82rem var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
