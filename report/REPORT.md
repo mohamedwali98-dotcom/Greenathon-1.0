@@ -112,7 +112,7 @@ The agent (`agent/agent.py`, n8n workflow `agent/n8n_workflow.json`, canvas `fig
 
 ## 9. Simulated UAV mission (bonus)
 
-Gazebo model of our drone (airframe from our CAD and CFD drag) flies a lawnmower survey at 3–7 m with a nadir camera, cascaded PID with feed-forward and anti-windup, wind gusts (`sim_gazebo/`, `figures/gazebo_*`). The survey frames feed the litter map and the local LLM report (qwen3:4b + RAG; every number checked against computed statistics: `llm/`, `results/llm_report.md`).
+Gazebo model of our drone (airframe from our CAD and CFD drag) flies a lawnmower survey at 3–7 m with a nadir camera over Ayoub's Rejiche Beach world (Blender scene exported to Gazebo: terrain, sea, 240 litter pieces, stones, posidonia; `sim_gazebo/models/rejiche_beach`), cascaded PID with feed-forward and anti-windup, wind gusts (`sim_gazebo/`, `figures/gazebo_*`). The survey frames feed the litter map and the local LLM report (qwen3:4b + RAG; every number checked against computed statistics: `llm/`, `results/llm_report.md`).
 
 <img src="../figures/gazebo_path.png" style="width:55%"><p align="center"><i>Figure 6 — simulated survey path in Gazebo.</i></p>
 
