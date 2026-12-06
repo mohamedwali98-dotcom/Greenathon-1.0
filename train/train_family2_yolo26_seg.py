@@ -241,7 +241,7 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--device", type=str, default="0" if torch.cuda.is_available() else "cpu")
-    parser.add_argument("--project", type=Path, default=Path("./runs_family2"))
+    parser.add_argument("--project", type=Path, default=Path("./train/runs_family2"))
     parser.add_argument("--f1_results", type=Path, default=Path("./train/runs_family1/family1_results.json"))
     args = parser.parse_args()
 
