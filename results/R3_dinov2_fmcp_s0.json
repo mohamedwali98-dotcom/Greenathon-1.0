@@ -1,0 +1,60 @@
+{
+  "exp": "R3_dinov2_fmcp",
+  "seed": 0,
+  "metrics": {
+    "mask_map50_95": 49.00394868127902,
+    "mask_map50": 72.79593641045581,
+    "box_map50_95": 56.155517950251564,
+    "box_map50": 73.5325396066882,
+    "mask_per_class": {
+      "Cardboard": 48.622122595699715,
+      "Fabrics": 36.79680182820487,
+      "Glass": 61.85113210344425,
+      "Metal": 73.44466928502659,
+      "Other": 16.879026471288693,
+      "Plastic": 54.07731079131908,
+      "Wood": 51.35657769396992
+    },
+    "val_mask_map50_95": 51.32852277019184,
+    "val_mask_map50": 74.91117730044265,
+    "coco_mask_map50_95": 47.81903004647376,
+    "coco_mask_map50": 70.25718060902425,
+    "miou": 60.79115132459698,
+    "miou_by_threshold": {
+      "0.25": 0.6300766455267611,
+      "0.35": 0.6208603880572119,
+      "0.45": 0.6079115132459698,
+      "0.55": 0.5928309892422526,
+      "0.65": 0.5823825735385981
+    },
+    "coco_mask_per_class": {
+      "Cardboard": 0.4312712440209423,
+      "Fabrics": 0.3438800177918615,
+      "Glass": 0.5964270437513005,
+      "Metal": 0.7420333411327322,
+      "Other": 0.16820067539183584,
+      "Plastic": 0.5570429385308622,
+      "Wood": 0.5084768426336287
+    }
+  },
+  "weights": "/content/ds/runs/R3_dinov2_fmcp_s0/weights/best.pt",
+  "train_time_s": 1752,
+  "params": {
+    "model": "train/weights/yolo11n-seg.pt",
+    "data": "rayen5d_fm.yaml",
+    "epochs": 25,
+    "imgsz": 640,
+    "batch": 16,
+    "dinov2_cwd": true,
+    "lambda_cwd": 0.5,
+    "lambda_cos": 0.25,
+    "degrees": 180.0,
+    "flipud": 0.5,
+    "copy_paste": 0.25
+  },
+  "versions": {
+    "ultralytics": "8.4.228",
+    "torch": "2.14.1+cu130",
+    "gpu": "NVIDIA L4"
+  }
+}
