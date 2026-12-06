@@ -1,0 +1,36 @@
+min_confidence: 0.25
+water_scale_m: 20
+default_zone_area_m2: 100
+hazard_weights:
+  Glass: 1.0
+  Plastic: 0.9
+  Metal: 0.8
+  Fabrics: 0.6
+  Other: 0.6
+  Cardboard: 0.3
+  Wood: 0.2
+zones:
+  S1:
+    area_m2: 163.84
+    dist_to_water_m: 6.4
+  S2:
+    area_m2: 163.84
+    dist_to_water_m: 6.4
+  S3:
+    area_m2: 163.84
+    dist_to_water_m: 6.4
+  S4:
+    area_m2: 163.84
+    dist_to_water_m: 6.4
+  D1:
+    area_m2: 163.84
+    dist_to_water_m: 19.2
+  D2:
+    area_m2: 163.84
+    dist_to_water_m: 19.2
+  D3:
+    area_m2: 163.84
+    dist_to_water_m: 19.2
+  D4:
+    area_m2: 163.84
+    dist_to_water_m: 19.2
