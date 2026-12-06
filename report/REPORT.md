@@ -2,7 +2,7 @@
 
 GREENATHON 1.0 · Challenge 1 · Team: Rayen (data & foundation models), Ayoub (training & evaluation), Wali (embedded, agent, simulation)
 
-> Draft, 6 Dec 2026 05:15. Lines marked **TBD** are filled in at the 06:45 model freeze and after the phone benchmark. Every number comes from a file in the repo; the file is named next to it.
+> Draft, 6 Dec 2026 05:30, final model frozen. Lines marked **TBD** are filled in at the 06:45 model freeze and after the phone benchmark. Every number comes from a file in the repo; the file is named next to it.
 
 ## 1. Problem and why drone images are hard (originality)
 
@@ -49,10 +49,11 @@ Per class (test mask AP50-95): Cardboard 50.4 · Fabrics 36.8 · Glass 67.2 · M
 |---|---|---|---|---|---|
 | R0 | baseline | 55.69 | 52.02 | — | 59.74 |
 | R1 | high-res masks | 54.76 | 51.62 | −0.41 | 61.08 |
-| R2 | SAM 2.1 copy-paste | **TBD** | **TBD** | **TBD** | **TBD** |
+| R2 | SAM 2.1 copy-paste | **56.46** | 51.88 | −0.14 | **63.65** |
 | R3 | R1 + R2 | **TBD** | **TBD** | **TBD** | **TBD** |
 
-Gate rule fixed before seeing test: keep a component only if it raises **val** mask mAP50-95. R1 lowers val by 0.94 → dropped (it does raise mAP50 by +1.5 and mIoU by +1.3: sharper masks, but not at high IoU). Final model = **TBD** (chosen on val).
+Gate rule fixed before seeing test: keep a component only if it raises **val** mask mAP50-95. R1 lowers val by 0.94 → dropped (it does raise mAP50 by +1.5 and mIoU by +1.3: sharper masks, but not at high IoU). R2 raises val by +0.77 → kept. **Final model = R2_fmcp seed 0** (frozen 05:25, `deploy/models/final/best.pt` + `best.onnx`). R3 (R1 + R2) is reported for the ablation only: it re-adds a component that failed the gate.
+With the jury's evaluator (pycocotools, `tables/p3_generalization.csv`) R2 beats R0 on test by **+0.51** (51.83 vs 51.32); the largest gain is mask quality: test mIoU **+3.9** (63.65 vs 59.74).
 
 ### Seeds (mean ± std, 95 % CI, Welch t-test; `results/seeds_test.csv`)
 
@@ -62,12 +63,14 @@ Gate rule fixed before seeing test: keep a component only if it raises **val** m
 
 | Set | What | R0 | Final |
 |---|---|---|---|
-| G1 | official test (262 images) | 52.02 | **TBD** |
-| G2 | G1 minus near-duplicates of train/val (261) | **TBD** | **TBD** |
+| G1 | official test (262 images), pycocotools | 51.32 | **51.83** |
+| G2 | G1 minus near-duplicates of train/val (261) | 51.31 | **51.83** |
+
+G1 ≈ G2: the one near-duplicate image does not inflate the score.
 
 ## 5. Test score (P4)
 
-Submission `TeamName_predictions.json` (COCO RLE, checked with pycocotools: all image and category ids match the test GT). Final mask mAP50-95 **TBD**, mIoU **TBD**.
+Submission `TeamName_predictions.json` (COCO RLE, checked with pycocotools: all image and category ids match the test GT). Final (R2): mask mAP50-95 **51.83** (pycocotools) / 51.88 (Ultralytics), mIoU **63.65**. File: `results/p4_final/TeamName_predictions.json` (rename to `<NomEquipe>_predictions.json` at upload).
 
 ## 6. Multi-architecture comparison (bonus)
 
@@ -84,7 +87,9 @@ YOLO26 is ~23 % faster end-to-end but 0.4–1.3 points lower on test → YOLO11n
 ## 7. Embedded deployment (P5) — Redmi Note 14 Pro+ (smartphone category)
 
 Export: `.pt` → ONNX (deliverable) and TFLite FP16 / INT8 (phone GPU / CPU), `deploy/export_phone.py`. Benchmark `deploy/phone_bench.py` (TFLite `benchmark_model`, 30 warm-up + 1,024 timed runs at 640×640), power with an inline USB-C meter (`deploy/phone_power.py`).
-FPS, latency p50/p95, RAM, size, W, J/image, FPS/W, temperature, FP16/INT8 accuracy loss: **TBD (phone session)**. Complexity: 2.86 M params, 9.8 GFLOPs at 640 (MACs ≈ GFLOPs / 2).
+FPS, latency p50/p95, RAM, size, W, J/image, FPS/W, temperature, FP16/INT8 accuracy loss: **TBD (phone session)**. Complexity of the final model: 2.86 M params, 9.9 GFLOPs at 640 (9.7 fused) (MACs ≈ GFLOPs / 2).
+
+Board simulator (`sim/board_sim.py`, `figures/boards_comparison.png`, `figures/boards_demo_frame.png`): the final model replayed at the speed of one board per jury category (Jetson Orin Nano, our phone, Pi 5, ESP32-S3) in a 4-corner split screen; speeds are labelled estimated until measured.
 
 ## 8. AI agent (P6)
 
