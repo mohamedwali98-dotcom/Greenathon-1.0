@@ -108,17 +108,29 @@ def build(team: str) -> str:
     bench = read_csv(RES / "bench_phone.csv")
     energy = read_csv(RES / "energy_phone.csv")
     sim = read_csv(RES / "sim_mission.csv")
-    cls_stats = read_csv(RES / "p1_class_stats.csv")
+    coco = {}
+    for sp in ("train", "valid", "test"):
+        cj = REPO / "data" / "balanced_dataset" / "dataset_balanced_5D" / sp / "_annotations.coco.json"
+        if cj.exists():
+            d = json.loads(cj.read_text(encoding="utf-8"))
+            cid = {c["id"]: next((n for n in NAMES if n.startswith(c["name"][:6])), c["name"]) for c in d["categories"]}
+            cnt = {n: 0 for n in NAMES}
+            for a in d["annotations"]:
+                if cid[a["category_id"]] in cnt:
+                    cnt[cid[a["category_id"]]] += 1
+            coco[sp] = (len(d["images"]), cnt)
 
     t_r4 = metric(r4, "coco_mask_map50_95")
     t_r0l = metric(r0l, "coco_mask_map50_95")
     v_r4, v_r0l = metric(r4, "val_mask_map50_95"), metric(r0l, "val_mask_map50_95")
     gain = (np.mean(t_r4) - np.mean(t_r0l)) if t_r4 and t_r0l else None
+    t_r0 = metric(r0, "coco_mask_map50_95")  # P2 baseline: the reference the grid scores the P3 gain against
+    gain_p2 = (np.mean(t_r4) - np.mean(t_r0)) if t_r4 and t_r0 else None
     pcd = {r["class"]: float(r["delta"]) for r in read_csv(TAB / "p3_per_class.csv") if r.get("delta")}
     up = ", ".join(f"{n} {pcd[n]:+.1f}" for n in sorted(pcd, key=lambda n: -pcd[n]) if pcd[n] > 0.3)
     down = ", ".join(f"{n} {pcd[n]:+.1f}" for n in sorted(pcd, key=lambda n: pcd[n]) if pcd[n] < -0.3)
     sig = welch_p(t_r4, t_r0l)
-    verdict = ("not shown yet (one seed each)" if len(t_r4) < 2 or len(t_r0l) < 2 else
+    verdict = ("one seed each, significance not tested" if len(t_r4) < 2 or len(t_r0l) < 2 else
                f"Welch p = {sig}" + (" (significant)" if sig != BLANK and float(sig) < 0.05 else " (not significant)"))
 
     def bench_row(variant, delegate):
@@ -148,9 +160,10 @@ def build(team: str) -> str:
 <div class="sdg"><span class="sdg14">SDG<br>14</span><span class="sdg15">SDG<br>15</span></div></div>
 <p class="abstract"><b>Abstract.</b> We segment 7 litter classes in drone images of Tunisian beaches with a YOLO11n-seg student
 (2.86 M params) trained on SAM 2.1-audited copy-paste. Selected on <b>val</b> only, the final model R4 reaches
-<b>{f(final.get('coco_mask_map50_95'))} test mask mAP50-95</b> and <b>{f(final.get('miou'))} test mIoU</b>.
-Against an equal-budget baseline the overall test difference is {'+' if gain and gain >= 0 else ''}{f(gain)} pt
-(seeds {len(t_r4)} vs {len(t_r0l)}, {verdict}); the copy-paste lifts the rare classes it targets ({up}) and costs {down}.
+<b>{f(final.get('coco_mask_map50_95'))} test mask mAP50-95</b> and <b>{f(final.get('miou'))} test mIoU</b>,
+<b>{'+' if gain_p2 and gain_p2 >= 0 else ''}{f(gain_p2)} pt mask mAP50-95 over the P2 baseline</b> (R0, {f(np.mean(t_r0) if t_r0 else None)}).
+An equal-budget control (R0 trained 50 epochs) shows most of that gain comes from training longer: R4 vs control
+{'+' if gain and gain >= 0 else ''}{f(gain)} pt (seeds {len(t_r4)} vs {len(t_r0l)}, {verdict}); the copy-paste lifts the rare classes it targets ({up}) and costs {down}.
 On the phone it runs at {f(gpu16.get('fps'), 1)} FPS, p95 {f(gpu16.get('p95_ms'), 1)} ms. A simulated survey turns its
 detections into litter density per class and zone, the input of SDG indicator 14.1.1(b).</p>
 <p class="board"><b>Board (R3):</b> {board}</p>
@@ -162,12 +175,12 @@ detections into litter density per class and zone, the input of SDG indicator 14
         ["P3 FM method · mAP gain vs baseline", "6 + 6", "Fig. 5–6 · Fig. 7, Tab. 5"],
         ["P3 generalization · ablation · seeds", "4 + 5 + 4", "Tab. 7 · Tab. 4, Fig. 7 · Tab. 5"],
         ["P3 originality vs state of the art", "5", "Tab. 1"],
-        ["P4 test mask mAP50-95 · mIoU", "7 + 3", "Tab. 6, Tab. 8, Fig. 8, Fig. 13"],
+        ["P4 test mask mAP50-95 · mIoU", "7 + 3", "Tab. 6, Tab. 8, Fig. 8, Fig. 9"],
         ["P5 export · runs on board · FPS · latency", "3+3+6+4", "Tab. 9, Tab. 11"],
         ["P5 RAM · size · energy · temp · quant · FLOPs", "3+5+2+2+2", "Tab. 10, Tab. 11"],
-        ["P6 agent · auto metrics · Pareto", "4 + 3 + 3", "Fig. 10, Tab. 4 · Fig. 9"],
+        ["P6 agent · auto metrics · Pareto", "4 + 3 + 3", "Fig. 11, Tab. 4 · Fig. 10"],
         ["P7 reproducibility", "4", "§9"],
-        ["Bonus multi-architecture · simulated mission", "+5 / +10", "Tab. 3 · Fig. 11–12"],
+        ["Bonus multi-architecture · simulated mission", "+5 / +10", "Tab. 3 · Fig. 12–13"],
     ], "map")}
 <div class="pipeline">
 <div class="box t">Teacher (offline)<br><b>SAM 2.1</b> box-prompted<br>IoU ≥ 0.7 audit</div><div class="arr">→</div>
@@ -183,33 +196,38 @@ detections into litter density per class and zone, the input of SDG indicator 14
     H.append(f"""<section class="page"><h2>1 · Problem and positioning</h2>
 <p><b>Result first:</b> the teacher acts only at training time, so the phone pays nothing for it.</p>
 <p>Drone surveys of beaches see litter at 0.5–1.25 cm/px, often a few hundred pixels per object, half-buried in sand,
-on rocks and in <i>Posidonia</i> wrack. Plastic dominates (Tab. 2), so rare classes (Wood, Other, Fabrics) are learned
+on rocks and in <i>Posidonia</i> wrack. Plastic dominates the raw data (Fig. 2), so rare classes (Wood, Other, Fabrics) are learned
 from few examples and their masks are coarse. A drone also needs the model on board: images are not uploaded,
 so the model must fit a phone-class device. These two constraints set our design: improve rare-class masks
 without adding inference cost.</p>
-{table(["Work", "Task", "Foundation model", "On-board measured", "Drone-specific choice"], [
-        ["Organizers' benchmark [1]", "instance seg.", "no", "no", "national dataset, 7 classes"],
-        ["BePLi v2 [5]", "beach plastic seg.", "no", "no", "close-range beach images"],
-        ["Martin et al. [6]", "litter detection", "no", "no", "density maps from drone"],
-        ["<b>Ours</b>", "<b>instance seg.</b>", "<b>SAM 2.1 teacher, 0 inference cost</b>", "<b>phone, FP16/INT8</b>",
+{table(["Work", "Data · labels", "Foundation model", "On-board measured", "Drone-specific choice"], [
+        ["Organizers' benchmark [1, 2]", "UAV, 10,397 img · polygons, 7 cl.", "no", "Jetson, Pi 4/5 (detectors)", "Mediterranean beaches, Posidonia, 3–7 m"],
+        ["Martin et al. [3]", "UAV, 750 img · boxes, 14 cl.", "no", "no", "density maps, 44 beaches"],
+        ["UAVVaste [4]", "UAV, 772 img · boxes, 1 cl.", "no", "no", "urban, not coastal"],
+        ["BePLi v2 [5]", "ground cam., 3,722 img · inst. masks", "no", "no", "plastic only, not UAV"],
+        ["<b>Ours</b>", "<b>same UAV data · instance masks</b>", "<b>SAM 2.1 teacher, 0 inference cost</b>", "<b>phone, FP16/INT8</b>",
          "<b>rare-class copy-paste at true GSD, density per zone</b>"],
     ])}
-<p class="cap"><b>Tab. 1.</b> Positioning. Originality: the foundation model audits and supplies training masks only;
-the result is measured on a real phone and mapped to an SDG indicator.</p>
+<p class="cap"><b>Tab. 1.</b> Positioning (dataset figures from [1]). Originality: the foundation model audits and supplies training masks only;
+the result is measured on a real phone and mapped to an SDG indicator. [1] reports 87.0 test mask mAP50-95 for YOLO11n-seg
+(300 epochs, one seed, 179 test images, 360 instances); our test split (262 images, 937 instances, augmented near-copies removed
+across splits, Fig. 3) differs, so the numbers are not comparable.</p>
 <p><b>Why this matters (SDG 15).</b> Surveying dunes and rocky shores by drone avoids walking on fragile habitats;
 a low J/image on board means more area per battery and more frequent monitoring.</p>
 """)
     # data stats table
-    tr = {r["class"]: r for r in cls_stats if r["split"] == "train"}
-    te = {r["class"]: r for r in cls_stats if r["split"] == "test"}
-    if tr:
-        inst = [int(tr[n]["instances"]) for n in NAMES]
-        H.append(f"<h2>2 · Data (P1)</h2><p><b>Result first:</b> balancing cut the train imbalance; the test split is "
-                 f"never seen in training (dHash audit, Tab. 7).</p>")
-        H.append(table(["Class"] + NAMES, [["train instances"] + [str(i) for i in inst],
-                                            ["test instances"] + [te.get(n, {}).get("instances", BLANK) for n in NAMES]]))
-        H.append(f"<p class='cap'><b>Tab. 2.</b> Instances per class after balancing (train) and in the test split. "
-                 f"Train imbalance ratio max/min = {max(inst) / min(inst):.1f}. Source: results/p1_class_stats.csv.</p>")
+    if coco:
+        H.append(f"<h2>2 · Data (P1)</h2><p><b>Result first:</b> after balancing every class has 2,600–2,800 train instances; "
+                 f"the test split is never seen in training (dHash audit, Tab. 7).</p>"
+                 f"<p><b>Dataset.</b> TUN-MED-MAR-UAV-LITTER v1.0 [1, 2]: 10,397 RGB drone images of 17 Tunisian beaches "
+                 f"(Mahdia region), flown at 3–7 m, 22,736 polygon-annotated objects in 7 classes, on yellow and white sand, rock, "
+                 f"<i>Posidonia</i> and hybrid zones. We train and evaluate on the challenge split below.</p>")
+        rows2 = [[f"{sp} ({coco[sp][0]} img)"] + [str(coco[sp][1][n]) for n in NAMES] for sp in ("train", "valid", "test") if sp in coco]
+        H.append(table(["Split · images"] + NAMES, rows2))
+        inst = [coco["train"][1][n] for n in NAMES] if "train" in coco else [1]
+        H.append(f"<p class='cap'><b>Tab. 2.</b> Instances per class in the split used for training (after balancing), "
+                 f"validation and test. Train imbalance ratio max/min = {max(inst) / min(inst):.2f} (before: Fig. 2). "
+                 f"Source: data/balanced_dataset/dataset_balanced_5D/*/_annotations.coco.json.</p>")
     H.append("</section>")
 
     # ---- page 3: data figures
@@ -225,13 +243,13 @@ a low J/image on board means more area per battery and more frequent monitoring.
     H.append(f"""<section class="page"><h2>3 · Method (P2, P3)</h2>
 <p><b>Result first:</b> SAM 2.1 cut-outs pasted into training images raise val mask mAP50-95 at both training budgets (Tab. 4) and the rare target classes on test (Fig. 8).</p>
 <p><b>Baseline (P2).</b> YOLO11n-seg, COCO-pretrained, Ultralytics defaults: 640×640, batch 16, 25 epochs (R0), no
-foundation model. <b>Teacher (P3).</b> SAM 2.1 (tiny, public Meta weights [8]) is prompted with each train ground-truth box;
+foundation model [8]. <b>Teacher (P3).</b> SAM 2.1 (tiny, public Meta weights [7]) is prompted with each train ground-truth box;
 an instance enters the cut-out bank only if SAM's mask agrees with the polygon (IoU ≥ 0.7, Fig. 6), which rejects
-bad polygons and bad SAM masks alike. 1–3 cut-outs, rare classes favoured, are pasted per image at the source GSD
-(Fig. 5). The student never sees SAM at inference. Only train images feed the bank and the INT8 calibration.</p>
+bad polygons and bad SAM masks alike. 1–3 cut-outs, rare classes favoured, are pasted per image at the source GSD,
+a drone-specific variant of copy-paste [6] (Fig. 5). The student never sees SAM at inference. Only train images feed the bank and the INT8 calibration.</p>
 {table(["Family / model", "Seg.", "Params (M)", "GFLOPs @640", "Val mask mAP50-95", "Phone FPS (FP16 GPU)"], [
-        ["YOLO11n-seg (family 1)", "yes", "2.86", "9.9", "52.82", BLANK],
-        ["YOLO26n-seg (family 2)", "yes", "3.09", "10.4", "<b>53.25</b>", BLANK],
+        ["YOLO11n-seg (family 1)", "yes", "2.86", "9.9", "52.82", f(gpu16.get("fps"), 1)],
+        ["YOLO26n-seg (family 2)", "yes", "3.09", "10.4", "<b>53.25</b>", "not exported"],
         ["YOLOv12n-seg · RF-DETR Seg-Nano", "yes", "–", "–", "not trained (time)", "–"],
     ])}
 <p class="cap"><b>Tab. 3.</b> Model family comparison, same data, 640×640, 50 epochs, one seed (42), <b>val</b> split.
@@ -259,7 +277,8 @@ path to TFLite validated on the phone). Nano size: the phone level-1 target (≥
             for r, v in zip(rows, vals):
                 r[col] = v
     H.append(f"""<section class="page"><h2>4 · Results (P3, P4)</h2>
-<p><b>Result first:</b> at 25 epochs copy-paste (R2) is the only change that improves test mask mAP50-95; at 50 epochs
+<p><b>Result first:</b> the final model R4 gains {'+' if gain_p2 and gain_p2 >= 0 else ''}{f(gain_p2)} pt test mask mAP50-95 over the
+P2 baseline R0 (Tab. 4). At 25 epochs copy-paste (R2) is the only change that improves test mask mAP50-95; at 50 epochs
 R4 still wins on val (the selection split) but the equal-budget baseline matches it on test overall ({f(gain)} pt, {verdict}).</p>
 {table(["Row", "n", "Val mask mAP50-95", "Test mask mAP50-95", "Δ test vs R0", "Test mIoU"], rows)}
 <p class="cap"><b>Tab. 4.</b> Ablation, one row per contribution, % (COCO pycocotools, native-resolution masks; mIoU over 7 classes).
@@ -293,11 +312,11 @@ accumulated over the split, mean over 7 classes.</p>
           f"{float(next(x['mask_map50_95'] for x in leak if x['max_dhash'] == d and x['exp'] == 'R4_fmcp_long')) - float(next(x['mask_map50_95'] for x in leak if x['max_dhash'] == d and x['exp'] == lbase)):+.2f}"]
          for d in sorted({x['max_dhash'] for x in leak}, key=int)])}
 <p class="cap"><b>Tab. 7.</b> Generalization, test mask mAP50-95 (%). Rows 2–3 drop test images whose nearest train image is within
-the given dHash Hamming distance (eval/leak_free.py, results/p3_leak_free.csv); the gain survives. No external dataset (time).</p>
+the given dHash Hamming distance (eval/leak_free.py, results/p3_leak_free.csv); the difference stays within 0.4 pt. No external dataset (time).</p>
 {table(["Class"] + NAMES, [["R4 test mask AP50-95"] + [f(100 * pc[n]) if n in pc else BLANK for n in NAMES]])}
 <p class="cap"><b>Tab. 8.</b> Per-class test mask AP (%). "Other" (heterogeneous objects) is the main failure mode; Metal and Glass are easiest.</p>
-{fig("p3_per_class.png", 8, "Per-class test mask mAP50-95, equal-budget baseline (R0 50 ep) vs final model R4, seed 0; labels give the difference. Copy-paste helps the rare classes it targets and hurts Cardboard (printed cartons confused with Metal/Plastic, Fig. 13).", "70%", h=4.6)}
-{fig("p4_qualitative.png", 13, "Test images, final model (score ≥ val threshold), 3 best and 3 worst by per-image F1 at mask IoU 0.5 "
+{fig("p3_per_class.png", 8, "Per-class test mask mAP50-95, equal-budget baseline (R0 50 ep) vs final model R4, seed 0; labels give the difference. Copy-paste helps the rare classes it targets and hurts Cardboard (printed cartons confused with Metal/Plastic, Fig. 9).", "70%", h=4.6)}
+{fig("p4_qualitative.png", 9, "Test images, final model (score ≥ val threshold), 3 best and 3 worst by per-image F1 at mask IoU 0.5 "
      "(report/make_qualitative.py). Successes: Plastic and Wood on rock and sand. Failures: the mask is right but the class is wrong "
      "(printed cartons/cans: Cardboard ↔ Metal/Plastic), the error the per-class table shows.", "80%", h=8.2)}
 </section>""")
@@ -336,7 +355,7 @@ in-graph before export) was not done in time, so the phone uses FP16 and INT8 ke
                            ("CPU 4 thr · full INT8 (latency only)", bench_row("best_int8.tflite", "cpu"), {})]])}
 <p class="cap"><b>Tab. 11.</b> Phone results, 640×640, benchmark_model 1024 runs after 30 warm-up (deploy/phone_bench.py,
 deploy/phone_power.py). Level reached: {level}. Energy: USB meter on the charger side, load minus idle.</p>
-{fig("pareto.png", 9, "Accuracy vs phone p50 latency, colour = J/image; Pareto points circled, chosen point marked (agent/pareto.py, real phone CSVs).", "62%", h=5)}
+{fig("pareto.png", 10, "Accuracy vs phone p50 latency, colour = J/image; Pareto points circled, chosen point marked (agent/pareto.py, real phone CSVs).", "62%", h=5)}
 </section>""")
 
     # ---- page 8: agent + sim
@@ -344,13 +363,13 @@ deploy/phone_power.py). Level reached: {level}. Energy: USB meter on the charger
     H.append(f"""<section class="page"><h2>6 · AI agent (P6) and simulated mission (bonus)</h2>
 <p><b>Result first:</b> one agent runs every (row × seed), writes one JSON per run and rebuilds the ablation table and
 Pareto front with no hand-copied number.</p>
-{fig("agent_workflow_diagram.png", 10, "n8n workflow: manual or 30-min trigger → run the ablation × seed queue (agent/agent.py → train/run_exp.py) → rebuild the ablation table (mean, std, 95 % CI, Welch p) → rebuild the Pareto front. Every run logs config, versions, seed, git hash.", "82%", h=5.5)}
+{fig("agent_workflow_diagram.png", 11, "n8n workflow: manual or 30-min trigger → run the ablation × seed queue (agent/agent.py → train/run_exp.py) → rebuild the ablation table (mean, std, 95 % CI, Welch p) → rebuild the Pareto front. Every run logs config, versions, seed, git hash.", "82%", h=5.5)}
 <p><b>Simulated survey.</b> The 262 test images are tiled into a 51.2 × 25.6 m virtual beach anchored at Chebba (35.241 N, 11.1415 E);
 a lawnmower flight at 3/5/7/10 m (plus a 3-drone swarm) renders nadir frames with GNSS, baro and compass noise and runs the
 <b>real R4 model</b> on each frame. At 5 m: precision {f(s5.get('precision'), 3)}, recall {f(s5.get('recall'), 3)},
 mean localisation error {f(s5.get('loc_err_mean_m'), 2)} m, {s5.get('n_frames', BLANK)} frames.</p>
-{fig("sim_litter_map.png", 11, "Litter map from the real model (crosses, colour = class) vs ground truth (circles) for 3/5/7/10 m and the swarm; titles give counts, true positives and mean localisation error.", "88%", h=6.8)}
-{fig("sim_zone_density.png", 12, "Litter density per class per zone (items / 100 m²), drone map vs ground truth, 5 m run: the quantity behind SDG indicator 14.1.1(b) (plastic debris density).", "70%", h=5.2)}
+{fig("sim_litter_map.png", 12, "Litter map from the real model (crosses, colour = class) vs ground truth (circles) for 3/5/7/10 m and the swarm; titles give counts, true positives and mean localisation error.", "88%", h=6.8)}
+{fig("sim_zone_density.png", 13, "Litter density per class per zone (items / 100 m²), drone map vs ground truth, 5 m run: the quantity behind SDG indicator 14.1.1(b) (plastic debris density) [9].", "70%", h=5.2)}
 </section>""")
 
     # ---- page 9: limits, conclusion, reproducibility
@@ -373,18 +392,16 @@ Python 3.12.10). Seeds 0, 1, 2. One run: <code>python train/run_exp.py --exp R4_
 (after R2_fmcp). All rows: <code>python agent/agent.py --queue agent/queue.yaml</code>. Tables and figures:
 <code>python report/make_p3p4.py</code>; this report: <code>python report/build_report.py</code>.
 <b>Declared:</b> dataset TUN-MED-MAR-UAV-LITTER v1.0 [1] (CC BY-NC 4.0, Zenodo DOI 10.5281/zenodo.21965497); teacher SAM 2.1 tiny,
-public Meta weights [8]; student initialised from COCO-pretrained YOLO11n-seg [10]; no external training data.</p>
+public Meta weights [7]; student initialised from COCO-pretrained YOLO11n-seg [8]; no external training data.</p>
 <h2>References</h2>
 <ol class="refs">
-<li>Seddik H. et al., TUN-MED-MAR-UAV-LITTER v1.0, Zenodo, 2026, DOI 10.5281/zenodo.21965497.</li>
-<li>Harrazi M., Seddik H., Lightweight YOLO26 with a MobileNetV3 backbone for floating marine debris detection, IEEE, 2026.</li>
-<li>Chaouachi R. S. et al., First Tunisian national real-image database from Mediterranean coastal drone surveys, Int. J. Environment and Waste Management, 2026.</li>
-<li>Zaaboub N. et al., Regional Studies in Marine Science, 2023.</li>
-<li>Hidaka M. et al., BePLi Dataset v2, SEANOE, 2023, DOI 10.17882/96963.</li>
-<li>Martin C. et al., Environmental Pollution, 2021, DOI 10.1016/j.envpol.2021.116730.</li>
+<li>Seddik H., Harrazi M., Chaouachi R. S., Zaaboub N., Ouerghie R., Aouadi A., Tunisian Mediterranean Coastal Marine Litter Dataset (TUN-MED-MAR-UAV-LITTER) v1.0, Zenodo, 2026, DOI 10.5281/zenodo.21965497, CC BY-NC 4.0.</li>
+<li>Chaouachi R. S., Harrazi M., Seddik H., Zaaboub N., Ouerghie R., Establishing a first Tunisian national real-image database from the Mediterranean Sea coastal drone aerial survey for marine litter detection and classification, Int. J. Environment and Waste Management, 2026.</li>
+<li>Martin C. et al., Enabling a large-scale assessment of litter along Saudi Arabian Red Sea shores by combining drones and machine learning, Environmental Pollution, 2021, DOI 10.1016/j.envpol.2021.116730.</li>
+<li>Kraft M., Piechocki M., Ptak B., Walas K., UAVVaste, Remote Sensing 13(5):965, 2021, DOI 10.3390/rs13050965.</li>
+<li>Hidaka M. et al., BePLi Dataset v2: Beach Plastic Litter Dataset version 2, SEANOE, 2023, DOI 10.17882/96963.</li>
 <li>Ghiasi G. et al., Simple copy-paste is a strong data augmentation method for instance segmentation, CVPR 2021.</li>
 <li>Ravi N. et al., SAM 2: Segment anything in images and videos, arXiv:2408.00714, 2024.</li>
-<li>Oquab M. et al., DINOv2, TMLR, arXiv:2304.07193, 2024.</li>
 <li>Jocher G. et al., Ultralytics YOLO11 / YOLO26, https://github.com/ultralytics/ultralytics, 2024–2026.</li>
 <li>United Nations, SDG indicator 14.1.1(b) metadata: plastic debris density.</li>
 </ol>
@@ -409,8 +426,13 @@ def main():
     html = REPO / "report" / "report.html"
     html.write_text(build(a.team), encoding="utf-8")
     pdf = REPO / "report" / f"{a.team}_report.pdf"
-    subprocess.run([browser(), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-                    f"--print-to-pdf={pdf}", html.as_uri()], check=True, capture_output=True)
+    import tempfile
+    before = pdf.stat().st_mtime if pdf.exists() else 0
+    with tempfile.TemporaryDirectory() as prof:  # own profile: an open Chrome window would swallow the job
+        subprocess.run([browser(), "--headless=new", "--disable-gpu", "--no-pdf-header-footer", f"--user-data-dir={prof}",
+                        f"--print-to-pdf={pdf}", html.as_uri()], check=True, capture_output=True)
+    if not pdf.exists() or pdf.stat().st_mtime <= before:
+        raise SystemExit(f"{pdf} was not rewritten by the browser")
     from pypdf import PdfReader
     n = len(PdfReader(str(pdf)).pages)
     print(f"{pdf}: {n} pages")
