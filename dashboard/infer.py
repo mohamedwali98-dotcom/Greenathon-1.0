@@ -75,6 +75,7 @@ class Infer:
                 m = YOLO(str(w))
                 m.cmap = {k: _match(v) for k, v in m.names.items()}
                 self._models[n] = m
+                m.predict(np.zeros((640, 640, 3), np.uint8), imgsz=640, conf=0.10, device="cpu", verbose=False)  # warm-up
         except Exception as e:
             traceback.print_exc()
             self.error = f"{type(e).__name__}: {e}"
