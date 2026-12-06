@@ -1,4 +1,3 @@
-path: C:/Users/admin/Downloads/My First Project.v1i.coco-segmentation/p1_prob5_results/dataset_yolo_seg_5D
 train: images/train
 val: images/valid
 test: images/test
