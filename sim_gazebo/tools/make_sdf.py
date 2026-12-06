@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Write models/greenathon_quad/model.sdf (from fc/vehicle.json) and worlds/beach_survey.sdf.
 
-    python sim_gazebo/tools/make_sdf.py [--wind-factor 0.59] [--litter 45] [--seed 7]
-The world: flat sand beach with a sea strip, scattered litter (bottles, cans, bags, styrofoam,
-flip-flops) and natural distractors (rocks, driftwood, seaweed) over the survey area, a sun, wind effects,
-and the Sensors system so the drone's nadir camera renders and saves frames.
+    python sim_gazebo/tools/make_sdf.py [--wind-factor 0.59] [--world rejiche|procedural] [--litter 80] [--seed 7]
+The world (default): Plage de Rejiche, Mahdia, from Ayoub's Blender scene (Cad/blender_rejiche_beach), exported by
+tools/export_rejiche.py: terrain, sea, 240 litter pieces of the 7 TUN-MED-MAR-UAV-LITTER classes, stones, dune
+scrub, posidonia, palms, villas. "procedural" keeps the earlier flat sand beach with primitive litter.
+Plus a sun, wind effects, and the Sensors system so the drone's nadir camera renders.
 """
 import argparse
 import json
@@ -178,6 +179,72 @@ def sand_assets(rng_seed=3, size=80.0, tile=2.0, px=1024):
                 "f 1/1/1 2/2/1 3/3/1\nf 1/1/1 3/3/1 4/4/1\n")
 
 
+PROCEDURAL_GROUND = """    <model name="sand">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision"><geometry><plane><normal>0 0 1</normal><size>300 300</size></plane></geometry></collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>300 300</size></plane></geometry>
+          <material><ambient>0.82 0.74 0.56 1</ambient><diffuse>0.86 0.78 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="sea">
+      <static>true</static>
+      <pose>0 -45 0.003 0 0 0</pose>
+      <link name="link"><visual name="visual">
+        <geometry><plane><normal>0 0 1</normal><size>300 80</size></plane></geometry>
+        <material><ambient>0.1 0.35 0.5 1</ambient><diffuse>0.12 0.4 0.55 1</diffuse><specular>0.6 0.6 0.6 1</specular></material>
+      </visual></link>
+    </model>
+    <model name="sand_textured">
+      <static>true</static>
+      <pose>17 10 0.001 0 0 0</pose>
+      <link name="link"><visual name="visual">
+        <geometry><mesh><uri>model://beach_sand/meshes/sand.obj</uri></mesh></geometry>
+        <material><diffuse>1 1 1 1</diffuse><ambient>0.9 0.9 0.9 1</ambient>
+          <pbr><metal><albedo_map>model://beach_sand/materials/textures/sand.png</albedo_map><roughness>0.95</roughness><metalness>0</metalness></metal></pbr>
+        </material>
+      </visual></link>
+    </model>
+    <model name="wet_sand">
+      <static>true</static>
+      <pose>0 -3 0.002 0 0 0</pose>
+      <link name="link"><visual name="visual">
+        <geometry><plane><normal>0 0 1</normal><size>300 4</size></plane></geometry>
+        <material><ambient>0.6 0.52 0.38 1</ambient><diffuse>0.62 0.54 0.4 1</diffuse></material>
+      </visual></link>
+    </model>
+"""
+
+
+def rejiche_ground():
+    """Ayoub's Rejiche Beach (Mahdia) scene, exported from Blender by tools/export_rejiche.py (parts.json)."""
+    d = os.path.join(ROOT, "models", "rejiche_beach")
+    with open(os.path.join(d, "parts.json")) as f:
+        parts = json.load(f)
+    off = " ".join(f"{v:.4f}" for v in parts["offset_m"])
+
+    def visual(mesh, tex, scale=None):
+        sc = f"<scale>{' '.join(f'{v:.4f}' for v in scale)}</scale>" if scale else ""
+        return (f'<visual name="v"><geometry><mesh><uri>model://rejiche_beach/{mesh}</uri>{sc}</mesh></geometry>'
+                f'<material><diffuse>1 1 1 1</diffuse><ambient>0.9 0.9 0.9 1</ambient><pbr><metal>'
+                f'<albedo_map>model://rejiche_beach/{tex}</albedo_map><roughness>0.9</roughness><metalness>0</metalness>'
+                f'</metal></pbr></material></visual>')
+
+    out = []
+    for p in parts["static"]:
+        col = (f'<collision name="c"><geometry><mesh><uri>model://rejiche_beach/{p["mesh"]}</uri></mesh></geometry>'
+               f'</collision>') if p["collision"] else ""
+        out.append(f'    <model name="{p["name"]}"><static>true</static><pose>{off} 0 0 0</pose>'
+                   f'<link name="l">{col}{visual(p["mesh"], p["texture"])}</link></model>')
+    for p in parts["litter"]:
+        pose = " ".join(f"{v:.4f}" for v in p["pose"])
+        out.append(f'    <model name="{p["name"].lower()}"><static>true</static><pose>{pose}</pose>'
+                   f'<link name="l">{visual(p["mesh"], p["texture"], p["scale"])}</link></model>')
+    return out
+
+
 def world_sdf(wind_factor, objects):
     nl = "\n"
     return f"""<?xml version="1.0"?>
@@ -217,47 +284,11 @@ def world_sdf(wind_factor, objects):
       <direction>-0.4 0.3 -0.85</direction>
     </light>
 
-    <model name="sand">
-      <static>true</static>
-      <link name="link">
-        <collision name="collision"><geometry><plane><normal>0 0 1</normal><size>300 300</size></plane></geometry></collision>
-        <visual name="visual">
-          <geometry><plane><normal>0 0 1</normal><size>300 300</size></plane></geometry>
-          <material><ambient>0.82 0.74 0.56 1</ambient><diffuse>0.86 0.78 0.6 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-    <model name="sea">
-      <static>true</static>
-      <pose>0 -45 0.003 0 0 0</pose>
-      <link name="link"><visual name="visual">
-        <geometry><plane><normal>0 0 1</normal><size>300 80</size></plane></geometry>
-        <material><ambient>0.1 0.35 0.5 1</ambient><diffuse>0.12 0.4 0.55 1</diffuse><specular>0.6 0.6 0.6 1</specular></material>
-      </visual></link>
-    </model>
-    <model name="sand_textured">
-      <static>true</static>
-      <pose>17 10 0.001 0 0 0</pose>
-      <link name="link"><visual name="visual">
-        <geometry><mesh><uri>model://beach_sand/meshes/sand.obj</uri></mesh></geometry>
-        <material><diffuse>1 1 1 1</diffuse><ambient>0.9 0.9 0.9 1</ambient>
-          <pbr><metal><albedo_map>model://beach_sand/materials/textures/sand.png</albedo_map><roughness>0.95</roughness><metalness>0</metalness></metal></pbr>
-        </material>
-      </visual></link>
-    </model>
-    <model name="wet_sand">
-      <static>true</static>
-      <pose>0 -3 0.002 0 0 0</pose>
-      <link name="link"><visual name="visual">
-        <geometry><plane><normal>0 0 1</normal><size>300 4</size></plane></geometry>
-        <material><ambient>0.6 0.52 0.38 1</ambient><diffuse>0.62 0.54 0.4 1</diffuse></material>
-      </visual></link>
-    </model>
 {nl.join(objects)}
 
     <include>
       <uri>model://{MODEL}</uri>
-      <pose>0 0 0.01 0 0 0</pose>
+      <pose>0 0 0.05 0 0 0</pose>
     </include>
   </world>
 </sdf>
@@ -269,6 +300,9 @@ def main():
     ap.add_argument("--wind-factor", type=float, default=0.59)
     ap.add_argument("--litter", type=int, default=80)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--world", choices=["rejiche", "procedural"], default="rejiche",
+                    help="rejiche: Ayoub's Rejiche Beach scene (models/rejiche_beach, from export_rejiche.py); "
+                         "procedural: the earlier flat sand beach with primitive litter")
     a = ap.parse_args()
     with open(os.path.join(ROOT, "fc", "vehicle.json")) as f:
         v = json.load(f)
@@ -279,8 +313,11 @@ def main():
         f.write(f'<?xml version="1.0"?>\n<model>\n  <name>{MODEL}</name>\n  <version>1.0</version>\n'
                 f'  <sdf version="1.9">model.sdf</sdf>\n  <description>Greenathon survey quad from Cad/3D modeling/Assem2'
                 f'</description>\n</model>\n')
-    sand_assets()
-    objs = litter(a.litter, random.Random(a.seed), ((-2.0, 36.0), (-2.0, 22.0)))
+    if a.world == "rejiche":
+        objs = rejiche_ground()
+    else:
+        sand_assets()
+        objs = [PROCEDURAL_GROUND] + litter(a.litter, random.Random(a.seed), ((-2.0, 36.0), (-2.0, 22.0)))
     os.makedirs(os.path.join(ROOT, "worlds"), exist_ok=True)
     with open(os.path.join(ROOT, "worlds", f"{WORLD}.sdf"), "w", newline="\n") as f:
         f.write(world_sdf(a.wind_factor, objs))
