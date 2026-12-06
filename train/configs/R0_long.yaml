@@ -1,0 +1,4 @@
+# Equal-budget control for R4: the R0 baseline trained 25 more epochs from its last checkpoint, same schedule.
+model: D:/datasets/runs/R0_baseline_s0/weights/last.pt
+data: rayen5d.yaml
+train: {optimizer: AdamW, lr0: 0.0005, warmup_epochs: 1}

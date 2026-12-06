@@ -22,9 +22,9 @@ import numpy as np  # noqa: E402
 from scipy import stats  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
-ORDER = ["R0_baseline", "R1_hires", "R2_fmcp", "R3_full"]
-LABELS = {"R0_baseline": "R0 baseline", "R1_hires": "R1 + hi-res masks",
-          "R2_fmcp": "R2 + SAM 2.1 copy-paste", "R3_full": "R3 full (R1 + R2)"}
+ORDER = ["R0_baseline", "R1_hires", "R2_fmcp", "R3_full", "R0_long", "R4_fmcp_long"]
+LABELS = {"R0_baseline": "R0 baseline\n25 ep", "R1_hires": "R1 + hi-res\nmasks", "R2_fmcp": "R2 + SAM 2.1\ncopy-paste",
+          "R3_full": "R3 full\n(R1 + R2)", "R0_long": "R0 baseline\n50 ep", "R4_fmcp_long": "R4 = R2\n50 ep"}
 METRICS = [("mask_map50_95", "mask mAP50-95"), ("mask_map50", "mask mAP50"),
            ("coco_mask_map50_95", "COCO mask mAP50-95"), ("miou", "mIoU"),
            ("box_map50_95", "box mAP50-95"), ("val_mask_map50_95", "val mask mAP50-95")]

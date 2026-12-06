@@ -1,0 +1,5 @@
+# Final model: R2 (SAM 2.1 audited copy-paste) trained 25 more epochs from its last checkpoint (50 epochs total).
+# The 25-epoch curves were still rising ~1 point/epoch; same optimizer (AdamW), warm restart at a lower lr.
+model: D:/datasets/runs/R2_fmcp_s0/weights/last.pt
+data: rayen5d_fm.yaml
+train: {optimizer: AdamW, lr0: 0.0005, warmup_epochs: 1}

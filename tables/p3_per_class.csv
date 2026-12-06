@@ -1,8 +1,8 @@
-class,R0_baseline,R3_full,delta
-Cardboard,50.44,,
-Fabrics,36.83,,
-Glass,67.18,,
-Metal,76.82,,
-Other,22.48,,
-Plastic,56.86,,
-Wood,53.55,,
+class,R0_baseline,R4_fmcp_long,delta
+Cardboard,50.44,45.83,-4.62
+Fabrics,36.83,38.51,1.68
+Glass,67.18,68.54,1.36
+Metal,76.82,78.16,1.34
+Other,22.48,22.29,-0.18
+Plastic,56.86,58.24,1.38
+Wood,53.55,57.36,3.81
