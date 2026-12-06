@@ -24,6 +24,9 @@ State of the art (short): YOLO11-seg is the best published model on this dataset
 - Test never seen in training: train/val/test leakage audit `figures/p1_leakage.png`; our own dHash audit (`results/p1_leak_check.csv`) finds 1 of 262 test images within Hamming ≤ 10 of a train image. G2 = the other 261 images.
 - Mask quality: visual grid `figures/p1_mask_qc_grid.jpg`; SAM 2.1 box-prompt vs polygon IoU over 2,155 train instances, median 0.927 (`results/fm_sam_iou.csv`, `figures/p3_sam_audit.png`).
 
+<img src="../figures/p1_class_balance.png" style="width:78%"><p align="center"><i>Figure 1 — class balance before/after (instances and pixels).</i></p>
+
+
 ## 3. Baseline (P2)
 
 YOLO11n-seg, COCO-pretrained, all Ultralytics defaults, 640×640, 25 epochs, batch 16, seed 0, RTX 3050 6 GB (`params_versions/`).
@@ -41,6 +44,9 @@ Per class (test mask AP50-95): Cardboard 50.4 · Fabrics 36.8 · Glass 67.2 · M
 
 **C2 — SAM 2.1 copy-paste of rare classes.** 1,472 synthetic train images: bank instances pasted onto other beach images with random rotation and scale, balancing the classes (Cardboard 430, Glass 405, Metal 400, Other 396, Fabrics 389, Plastic 388, Wood 355 pasted instances). Zero inference cost. Examples: `figures/p3_copypaste_examples.png`.
 
+<img src="../figures/p3_copypaste_examples.png" style="width:70%"><p align="center"><i>Figure 2 — SAM 2.1 copy-paste examples.</i></p>
+
+
 **Training-side change (control row).** R1 = high-resolution mask supervision (`mask_ratio 2`, no overlap merging).
 
 ### Ablation (seed 0, identical budget; `tables/p3_ablation_full.csv`, `figures/p3_ablation.png`)
@@ -54,6 +60,9 @@ Per class (test mask AP50-95): Cardboard 50.4 · Fabrics 36.8 · Glass 67.2 · M
 
 Gate rule fixed before seeing test: keep a component only if it raises **val** mask mAP50-95. R1 lowers val by 0.94 → dropped (it does raise mAP50 by +1.5 and mIoU by +1.3: sharper masks, but not at high IoU). R2 raises val by +0.77 → kept. **Final model = R2_fmcp seed 0** (frozen 05:25, `deploy/models/final/best.pt` + `best.onnx`). R3 (R1 + R2) is reported for the ablation only: it re-adds a component that failed the gate.
 With the jury's evaluator (pycocotools, `tables/p3_generalization.csv`) R2 beats R0 on test by **+0.51** (51.83 vs 51.32); the largest gain is mask quality: test mIoU **+3.9** (63.65 vs 59.74).
+
+<img src="../figures/p3_ablation.png" style="width:70%"><p align="center"><i>Figure 3 — ablation, test mask mAP50-95 and mIoU per row.</i></p>
+
 
 ### Seeds (mean ± std, 95 % CI, Welch t-test; `results/seeds_test.csv`)
 
@@ -91,13 +100,22 @@ FPS, latency p50/p95, RAM, size, W, J/image, FPS/W, temperature, FP16/INT8 accur
 
 Board simulator (`sim/board_sim.py`, `figures/boards_comparison.png`, `figures/boards_demo_frame.png`): the final model replayed at the speed of one board per jury category (Jetson Orin Nano, our phone, Pi 5, ESP32-S3) in a 4-corner split screen; speeds are labelled estimated until measured.
 
+<img src="../figures/boards_comparison.png" style="width:85%"><p align="center"><i>Figure 4 — board comparison (FPS with jury level, energy per image).</i></p>
+
+
 ## 8. AI agent (P6)
 
 The agent (`agent/agent.py`, n8n workflow `agent/n8n_workflow.json`, canvas `figures/agent_n8n_canvas.png`) reads `agent/queue.yaml`, launches each run with `train/run_exp.py`, logs parameters, versions and git hash per run (`agent/logs/agent_log.jsonl`), rebuilds the ablation table (`agent/make_ablation.py`) and the accuracy–latency–energy Pareto plot (`agent/pareto.py`, `figures/agent_pareto.png`). It ran the whole overnight ablation unattended.
 
+<img src="../figures/agent_workflow_diagram.png" style="width:70%"><p align="center"><i>Figure 5 — agent workflow.</i></p>
+
+
 ## 9. Simulated UAV mission (bonus)
 
 Gazebo model of our drone (airframe from our CAD and CFD drag) flies a lawnmower survey at 3–7 m with a nadir camera, cascaded PID with feed-forward and anti-windup, wind gusts (`sim_gazebo/`, `figures/gazebo_*`). The survey frames feed the litter map and the local LLM report (qwen3:4b + RAG; every number checked against computed statistics: `llm/`, `results/llm_report.md`).
+
+<img src="../figures/gazebo_path.png" style="width:55%"><p align="center"><i>Figure 6 — simulated survey path in Gazebo.</i></p>
+
 
 ## 10. Reproducibility (P7)
 
