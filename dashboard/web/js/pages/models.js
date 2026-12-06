@@ -29,7 +29,7 @@ export function mount(el, ctx) {
   const R = ctx.results;
   const runs = ORDER.map((e) => Object.values(R.runs).find((r) => r.exp === e)).filter(Boolean);
   const runRows = runs.map((r) => ({ exp: r.exp, cells: [
-    esc(r.exp) + (r.exp === FINAL ? " <span class='tag measured'>R4_final</span>" : ""),
+    esc(r.exp) + (r.exp === FINAL ? " <span class='tag replay'>R4_final</span>" : ""),
     f(r.metrics.mask_map50_95), f(r.metrics.mask_map50), f(r.metrics.box_map50_95), f(r.metrics.miou),
     f(r.metrics.val_mask_map50_95), r.train_time_s ? f(r.train_time_s / 60, 0) : "–"] }));
 
@@ -42,14 +42,17 @@ export function mount(el, ctx) {
   const cx = Object.fromEntries(R.model_complexity.map((m) => [m.model, m]));
   const qRows = ql.map((q) => ({ cells: [esc(q.model), f(q.mask_map50_95 * 100, 2), (q.loss_pt >= 0 ? "" : "+") + f(-q.loss_pt, 2), f(cx[q.model]?.size_mb, 2), f(cx[q.model]?.params / 1e6, 2), f(cx[q.model]?.gflops, 2)] }));
 
-  const fileOf = { tflite_fp16: "best_fp16.tflite", tflite_int8: "best_int8.tflite" };
-  const pts = [];
-  for (const q of ql) for (const b of R.bench_phone) {
-    if (fileOf[q.model] !== b.model) continue;
-    pts.push({ x: b.mean_ms, y: q.mask_map50_95 * 100, color: b.delegate === "gpu" ? C.drone : C.warn,
-      label: `${q.model.replace("tflite_", "")} · ${b.delegate.toUpperCase()}` });
-  }
   const chk = R.int8_full_check;
+  const col = (b) => (b.delegate === "gpu" ? C.drone : C.warn);
+  const pts = [];
+  for (const b of R.bench_phone) {
+    if (b.model === "best_fp16.tflite") {
+      const q = ql.find((r) => r.model === "tflite_fp16");
+      if (q) pts.push({ x: b.mean_ms, y: q.mask_map50_95 * 100, color: col(b), label: `fp16 · ${b.delegate.toUpperCase()}` });
+    } else if (b.model === "best_int8.tflite" && chk && chk.max_class_score_over_images === 0) {
+      pts.push({ x: b.mean_ms, y: 0, color: col(b), label: `int8 full · scores collapse · ${b.delegate.toUpperCase()}` });
+    }
+  }
 
   el.innerHTML = `
     <div class="page-head"><h1>Models</h1><p>Student YOLO11n-seg, distilled from foundation-model teachers.</p></div>
@@ -70,7 +73,7 @@ export function mount(el, ctx) {
         <p class="note">Change is relative to fp32 (negative means lower). ${chk ? `Full-integer int8 collapses: ${esc(chk.consequence)}.` : ""}</p></div>
       <div class="card"><h2>Accuracy vs phone latency <span class="tag measured">MEASURED</span></h2>
         <div id="m-scatter" class="scatter-box"></div>
-        <p class="note">Accuracy: ${qSplit} split mask mAP50-95 (${qSplit === "val" ? "no test-split quantisation run exists" : "test"}). The y-axis is zoomed: all points lie within 0.3 pts. Latency: phone mean ms, per delegate (cyan GPU, amber CPU). The int8 accuracy was measured on the dynamic-range int8 file; latency on the full-integer one.</p></div>
+        <p class="note">fp16: ${qSplit} split mask mAP50-95 ${qSplit === "val" ? "(no test-split quantisation run exists)" : ""}, phone mean ms per delegate (cyan GPU, amber CPU). Full-integer int8 is plotted at 0: its output tensor mixes pixel boxes and 0-1 scores under one int8 scale, so no detection survives (int8_full_check, ${chk ? chk.n_images : "–"} val images). Dynamic-range int8 accuracy is in the table only; it has no phone timing.</p></div>
     </div>`;
 
   bar(el.querySelector("#m-seeds"), seeds.map((s) => ({ name: s.exp, v: s.test_mask_map50_95 })), { x: "name", y: "v", color: (r) => (r.name === FINAL ? C.base : C.drone), fmt: (v) => v.toFixed(2) });
