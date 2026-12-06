@@ -55,7 +55,7 @@ Behaviour:
 ## Report figures
 
 `python agent/make_figures.py` redraws `figures/agent_*.png` and `figures/agent_CAPTIONS.md` from real data (run log, `tables/p3_ablation.csv`, run JSONs + phone CSVs). It only draws the figures whose inputs exist.
-`--demo` pushes fixture data through the real `agent.py` instead, and every caption then says so. The committed figures are the demo set until real runs exist. `agent_workflow_diagram.png` is drawn from the workflow JSON and is not an n8n screenshot. The real screenshot is `agent/workflow_diagram.png` (step 4 below).
+`--demo` pushes fixture data through the real `agent.py` instead, and every caption then says so. The committed figures are the demo set until real runs exist. `agent_workflow_diagram.png` is drawn from the workflow JSON. The real n8n screenshot is `agent/workflow_diagram.png` (taken in n8n 3.4.4 running in Docker, step 4 below), and the script copies it to `figures/agent_n8n_canvas.png`.
 
 ## Contract for Ayoub: `results/<exp>_s<seed>.json`
 
@@ -94,7 +94,9 @@ Pareto axes: accuracy = mean `metrics.mask_map50_95` over seeds (max), latency =
 
 ## n8n (P6 diagram)
 
-1. Start n8n (needs Node.js 20+): `npx n8n`, then open http://localhost:5678 and create the local owner account.
+1. Start n8n. `npx n8n` fails on Node 26: a native dependency has no prebuilt binary. Docker works:
+   `docker run -d --name greenathon-n8n -p 5678:5678 -e NODES_EXCLUDE="[]" -v greenathon_n8n_data:/home/node/.n8n -v "<repo>/agent:/repo/agent:ro" docker.n8n.io/n8nio/n8n` (in Git Bash prefix `MSYS_NO_PATHCONV=1`).
+   With Node 20/22, `npx n8n` also works, then open http://localhost:5678 and create the local owner account.
    If the **Execute Command** node is missing (recent n8n versions disable it by default), stop n8n and start it again with the node allowed. This was not checked against the current n8n release, so look in the n8n docs if it does not work:
    ```powershell
    $env:NODES_EXCLUDE = "[]"; npx n8n
