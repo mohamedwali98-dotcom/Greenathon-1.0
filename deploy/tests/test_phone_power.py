@@ -1,3 +1,5 @@
+import csv
+
 import pytest
 
 from phone_power import energy_metrics, mean_power, parse_sample, power_from_raw
@@ -23,12 +25,21 @@ def test_energy_metrics():
 
 
 def test_parse_sample():
-    # adb output of: battery current_now, voltage_now, temp, then every thermal_zone*/temp
-    s = parse_sample("-812345\n4321000\n312\n41000\n-273000\n55500\n38\n")
-    assert s["current_raw"] == -812345 and s["voltage_raw"] == 4321000
-    assert s["batt_temp_c"] == pytest.approx(31.2)
+    # adb output of SHELL_CMD: `dumpsys battery` voltage (mV) / temperature (0.1 degC), then every
+    # thermal_zone*/temp. battery/current_now is root-only on Android 16 (Redmi Note 14 Pro+): no phone W.
+    s = parse_sample("  voltage: 4066\n  temperature: 348\nZONES\n41000\n-273000\n55500\n38\n")
+    assert s["voltage_raw"] == 4066 and s["current_raw"] is None and s["power_w"] is None
+    assert s["batt_temp_c"] == pytest.approx(34.8)
     assert s["max_zone_c"] == pytest.approx(55.5)  # milli-degC normalised, -273 sentinel ignored
-    assert s["power_w"] == pytest.approx(0.812345 * 4.321)
+
+
+def test_energy_from_meter_only(tmp_path, monkeypatch):
+    import phone_power
+    monkeypatch.setattr(phone_power, "REPO", tmp_path)
+    out = phone_power.write_energy(12.0, 3.0, 6.0)
+    rows = list(csv.DictReader(open(out)))
+    assert [r["source"] for r in rows] == ["usb_meter"]
+    assert float(rows[0]["J_per_img"]) == pytest.approx(0.5)
 
 
 def test_mean_power(tmp_path):

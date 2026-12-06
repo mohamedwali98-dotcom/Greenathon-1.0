@@ -1,0 +1,5 @@
+model,delegate,threads,runs,warmup,mean_ms,std_ms,min_ms,max_ms,p50_ms,p95_ms,fps,init_ms,peak_mem_mb,model_mb,fully_delegated,timing_source,raw
+best_fp16.tflite,gpu,4,1024,30,80.88189999999999,3.162,75.991,108.573,80.076,86.121,12.363705600387728,2229.259,117.879,5.865,True,benchmark_model avg/median/p95,D:\Projects 2026\Greenathone 1.0\results\raw\bench_best_fp16_gpu.txt
+best_fp16.tflite,cpu,4,1024,30,134.718,14.268,124.452,346.707,128.298,154.667,7.422913047996556,64.781,97.5898,5.865,False,benchmark_model avg/median/p95,D:\Projects 2026\Greenathone 1.0\results\raw\bench_best_fp16_cpu.txt
+best_int8.tflite,gpu,4,1024,30,100.335,4.153,86.798,142.887,100.431,104.011,9.96661185030149,2895.121,108.941,3.21243,True,benchmark_model avg/median/p95,D:\Projects 2026\Greenathone 1.0\results\raw\bench_best_int8_gpu.txt
+best_int8.tflite,cpu,4,1024,30,41.9171,4.218,36.556,89.098,40.994,45.982,23.85661221792538,35.548,55.2734,3.21243,False,benchmark_model avg/median/p95,D:\Projects 2026\Greenathone 1.0\results\raw\bench_best_int8_cpu.txt

@@ -1,0 +1,36 @@
+INFO: STARTING!
+INFO: Log parameter values verbosely: [0]
+INFO: Min num runs: [1024]
+INFO: Max runs duration (seconds): [900]
+INFO: Num threads: [4]
+INFO: Min warmup runs: [30]
+INFO: Report the peak memory footprint: [1]
+INFO: Graph: [/data/local/tmp/best_int8.tflite]
+INFO: Signature to run: []
+INFO: #threads used for CPU inference: [4]
+INFO: Use gpu: [1]
+INFO: Loaded model /data/local/tmp/best_int8.tflite
+INFO: GPU delegate created.
+INFO: Loaded OpenCL library with dlopen.
+INFO: Explicitly applied GPU delegate, and the model graph will be completely executed by the delegate.
+INFO: The input model file size (MB): 3.21243
+INFO: Initialized session in 2895.12ms.
+INFO: Running benchmark for at least 30 iterations and at least 0.5 seconds but terminate if exceeding 900 seconds.
+INFO: count=30 first=135165 curr=97251 min=96145 max=135165 avg=99616.6 std=6735 p5=96384 median=98597 p95=100543
+
+INFO: Running benchmark for at least 1024 iterations and at least 1 seconds but terminate if exceeding 900 seconds.
+INFO: count=1024 first=101146 curr=94690 min=86798 max=142887 avg=100335 std=4153 p5=94955 median=100431 p95=104011
+
+INFO: Inference timings in us: Init: 2895121, First inference: 135165, Warmup (avg): 99616.6, Inference (avg): 100335
+INFO: Note: as the benchmark tool itself affects memory footprint, the following is only APPROXIMATE to the actual memory footprint of the model at runtime. Take the information at your discretion.
+INFO: Memory footprint delta from the start of the tool (MB): init=81.6953 overall=97.8828
+INFO: Overall peak memory footprint (MB) via periodic monitoring: 108.941
+INFO: Memory status at the end of exeution:
+INFO: - VmRSS              : 108 MB
+INFO: + RssAnnon           : 52 MB
+INFO: + RssFile + RssShmem : 56 MB
+INFO: Initialized TensorFlow Lite runtime.
+INFO: Created TensorFlow Lite delegate for GPU.
+VERBOSE: Replacing 386 out of 386 node(s) with delegate (TfLiteGpuDelegateV2) node, yielding 1 partitions for subgraph 0.
+INFO: Initialized OpenCL-based API.
+INFO: Created 1 GPU delegate kernels.

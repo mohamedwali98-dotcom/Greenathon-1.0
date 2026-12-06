@@ -27,14 +27,16 @@ def test_parse_times_from_sample():
 
 
 def test_parse_summary_from_sample():
+    # real run: Redmi Note 14 Pro+ (SM7635), R4_final best_fp16.tflite, GPU, 300 runs (lines prefixed "INFO: ")
     s = parse_summary(SAMPLE.read_text())
     assert s["count"] == 300  # the timed block, not the warm-up block
-    assert s["avg_ms"] == pytest.approx(21.2406)
-    assert s["std_ms"] == pytest.approx(0.812)
-    assert s["min_ms"] == pytest.approx(20.311) and s["max_ms"] == pytest.approx(27.408)
-    assert s["init_ms"] == pytest.approx(812.4)
-    assert s["peak_mem_mb"] == pytest.approx(190.4)
-    assert s["model_mb"] == pytest.approx(5.912)
+    assert s["avg_ms"] == pytest.approx(82.0554)
+    assert s["std_ms"] == pytest.approx(2.820)
+    assert s["min_ms"] == pytest.approx(77.624) and s["max_ms"] == pytest.approx(94.483)
+    assert s["median_ms"] == pytest.approx(81.416) and s["p95_ms"] == pytest.approx(87.833)
+    assert s["init_ms"] == pytest.approx(2414.409)
+    assert s["peak_mem_mb"] == pytest.approx(116.559)
+    assert s["model_mb"] == pytest.approx(5.865)
     assert s["delegate"] == "gpu" and s["fully_delegated"] is True
 
 

@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import csv
 import importlib
+import json
 import sys
 from pathlib import Path
 
@@ -51,10 +52,30 @@ def loss_rows(maps: dict[str, float], split: str) -> list[dict]:
     return [{"model": k, "split": split, "mask_map50_95": v, "loss_pt": (ref - v) * 100} for k, v in maps.items()]
 
 
+def remap_ids(preds: list, gt: dict) -> list:
+    """Ultralytics save_json uses the file stem (int if numeric) as image_id; map it to the GT's integer id."""
+    ids = {Path(i["file_name"]).stem: i["id"] for i in gt["images"]}
+    return [{**p, "image_id": ids[str(p["image_id"])]} for p in preds]
+
+
 def predict_json(model_path: str, data_yaml: str, split: str) -> tuple[str, float]:
     """COCO predictions json via Ultralytics val at 640; also returns Ultralytics' mask mAP50-95."""
     from ultralytics import YOLO
 
+    if model_path.endswith(".tflite"):  # our onnx2tf files (deploy/export_phone.py) carry no Ultralytics metadata:
+        # the backend's task stays None, so the NHWC mask protos are never transposed, and it re-scales boxes that
+        # are already in pixels (export from ONNX keeps pixel xywh). Fix both for these files only.
+        from ultralytics.nn.backends.litert import LiteRTBackend
+
+        if not getattr(LiteRTBackend, "_seg_patched", False):
+            fwd = LiteRTBackend.forward
+
+            def forward(self, im):
+                self.task = self.task or "segment"
+                self.denormalize = lambda *args, **kw: None
+                return fwd(self, im)
+
+            LiteRTBackend.forward, LiteRTBackend._seg_patched = forward, True
     m = YOLO(model_path, task="segment")
     r = m.val(data=data_yaml, split=split, imgsz=IMGSZ, batch=1, save_json=True, plots=False,
               project=str(REPO / "results" / "raw" / "quant_val"), name=f"{Path(model_path).stem}_{split}",
@@ -78,7 +99,9 @@ def main() -> None:
     maps, extra = {}, {}
     for name, path in (("fp32_pt", a.fp32), ("tflite_fp16", a.fp16), ("tflite_int8", a.int8)):
         pred, ultra = predict_json(path, a.data, a.split)
-        maps[name] = float(evaluate(a.gt, pred)[a.metric_key])
+        gt = json.loads(Path(a.gt).read_text())
+        preds = remap_ids(json.loads(Path(pred).read_text()), gt)
+        maps[name] = float(evaluate(gt, preds)[a.metric_key])
         extra[name] = {"ultra_mask_map50_95": ultra, "pred_json": pred}
     rows = [{**r, **extra[r["model"]]} for r in loss_rows(maps, a.split)]
 

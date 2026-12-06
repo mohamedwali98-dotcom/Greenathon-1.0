@@ -1,6 +1,7 @@
 # Simulated mission figures (M3.8, sim Tier 1)
 
-All sim figures so far come from **synthetic tiles** (32 tiles of 640 px with coloured squares, seed 0, a stand-in for the test split) and the **mock ground-truth detector** (recall 0.9, 2 px centroid noise). They test the flight geometry and the mapping, not the segmentation model. To regenerate with real data, add `--images <test dir> --coco <test dir>/_annotations.coco.json` (and `--detector ultralytics --weights best.pt`) to the same commands.
+**Regenerated 2026-12-06 with the real final model** (R4_fmcp_long seed 0, `D:/datasets/runs/R4_fmcp_long_s0/weights/best.pt`, Ultralytics on the laptop CPU, conf 0.25) over a mosaic of the **262 real test images** (`results/p4/gt_test.json`): 51.2 × 25.6 m, 218 objects. Latency/FPS in `results/sim_mission.csv` are laptop-CPU numbers until the phone is measured; board power is the 4 W placeholder. Wherever a caption below says "synthetic tiles, mock detector", read "real test tiles, R4 model". Command for every figure:
+`python sim/run_demo.py --images <test images> --coco results/p4/gt_test.json --detector ultralytics --weights <R4 best.pt>` and the same arguments to `python sim/make_figures.py` (run from `sim/`, CUDA_VISIBLE_DEVICES=-1).
 
 | Image | Caption | Command |
 |---|---|---|

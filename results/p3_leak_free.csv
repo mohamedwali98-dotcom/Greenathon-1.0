@@ -1,0 +1,7 @@
+exp,split,max_dhash,n_images,n_dropped,mask_map50_95,mask_map50,box_map50_95,full_test_mask_map50_95
+R0_baseline,test_leak_free,10,261,1,51.31,70.04,56.52,51.32
+R0_baseline,test_leak_free,13,253,9,51.14,69.71,56.43,51.32
+R0_long,test_leak_free,10,261,1,53.09,71.61,58.12,53.1
+R0_long,test_leak_free,13,253,9,52.93,71.38,58.07,53.1
+R4_fmcp_long,test_leak_free,10,261,1,52.77,71.91,58.8,52.77
+R4_fmcp_long,test_leak_free,13,253,9,52.54,71.74,58.76,52.77
