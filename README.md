@@ -7,11 +7,36 @@ Segmenting coastal litter in drone images with a light segmentation model traine
 
 ---
 
+## Results so far
+
+Final model **R4**: YOLO11n-seg student (2.86 M params, 9.9 GFLOPs at 640) trained with SAM 2.1-audited copy-paste, 50 epochs, selected on val.
+
+| Metric | Value | Source |
+|---|---|---|
+| Test mask mAP50-95 (262 images) | 52.77 | `results/p4/metrics_test.json` |
+| Test mIoU (7 classes) | 63.28 | `results/p4/metrics_test.json` |
+| Equal-budget baseline (R0, 50 ep), test mask mAP50-95 | 53.10 | `tables/p3_ablation_full.csv` |
+| Phone FPS · p95 latency (TFLite FP16, GPU delegate, 640×640) | 12.4 FPS · 86.1 ms | `results/bench_phone.csv` |
+
+The copy-paste lifts the rare classes (Fabrics +4.0, Wood +3.0, Metal +2.0) and costs Cardboard (−6.0). Overall it is within noise of the equal-budget baseline. One seed each so far. Still open: phone energy and temperature, the Pareto figure, and more seeds.
+
+**Board:** Redmi Note 14 Pro+ · Snapdragon 7s Gen 3 · 12 GB · TFLite FP16 GPU delegate · 640×640.
+
+## Report
+
+The ≤ 10-page report (`report/CoFoSegGuard_report.pdf`) is built from the files in `results/`, `tables/` and `figures/`, following [`docs/REPORT_CRITERIA.md`](docs/REPORT_CRITERIA.md). A number whose file doesn't exist yet prints as a yellow `____` blank, so re-running the build fills it in:
+
+```
+python report/build_report.py --team CoFoSegGuard
+```
+
+---
+
 ## Challenge
 
 Use foundation models (SAM 2, DINOv2, and open-vocabulary detectors such as Grounding DINO or OWL-ViT) as **teachers** to train a light, accurate **student** segmentation model that is small enough for an embedded board.
 
-- **Dataset:** [TUN-MED-MAR-UAV-LITTER](https://universe.roboflow.com/anas-aouadi28tuc/tunisian-mediterranean-coastal-marine-litter-trash-dataset-drone-based-real-world-images/dataset/1) (Roboflow), drone images of litter on Tunisian coasts.
+- **Dataset:** [TUN-MED-MAR-UAV-LITTER](https://universe.roboflow.com/anas-aouadi28tuc/tunisian-mediterranean-coastal-marine-litter-trash-dataset-drone-based-real-world-images/dataset/1) (Roboflow), drone images of litter on Tunisian coasts. See [Dataset](#dataset) below.
 - **Student model:** chosen from one of the 8 proposed families:
 
   | # | Family | # | Family |
@@ -30,6 +55,30 @@ Use foundation models (SAM 2, DINOv2, and open-vocabulary detectors such as Grou
 - External public data (for example BePLi Dataset v2) is allowed if it is declared in the report.
 - Foundation models are teachers only. **Masks must come from the final model.** Families 5–7 need a segmentation head to be added.
 - Embedded measurements use a **640 × 640** input, on our own board, with a jury member present.
+
+---
+
+## Dataset
+
+**TUN-MED-MAR-UAV-LITTER v1.0** (RIFTSI Lab, ENSIT, University of Tunis): 10,397 RGB drone images of 17 Tunisian beaches (Mahdia region), flown at 3–7 m, with 22,736 polygon-annotated objects. The backgrounds are yellow and white sand, rock, *Posidonia* and hybrid zones. The dataset is labelled SDG 14 (Life Below Water) and SDG 15 (Life on Land).
+
+- **Classes (7):** 0 Cardboard · 1 Fabrics · 2 Glass · 3 Metal · 4 Other · 5 Plastic · 6 Wood (19 sub-classes map onto these).
+- **Format:** YOLO segmentation, `<class_id> x1 y1 … xn yn` normalised polygons, one object per line.
+- **Split we use** (`data/balanced_dataset/dataset_balanced_5D`, after balancing and removing augmented near-copies across splits): train 5,681 images · val 457 · test 262 (937 instances).
+- **Organisers' benchmark:** YOLO11n-seg reaches 87.0 test mask mAP50-95 on the release split (179 test images, 300 epochs, one seed). That is a different test split from ours, so the numbers can't be compared directly.
+- **Licence:** CC BY-NC 4.0. Cite the Zenodo record, [DOI 10.5281/zenodo.21965497](https://doi.org/10.5281/zenodo.21965497). It is also on [Hugging Face](https://huggingface.co/datasets/MoatazHarrazi/Tunisian-Mediterranean-Coastal-Marine-Litter-Trash-Dataset-Drone-Based-Real-World-Images) (DOI 10.57967/hf/10072) and Kaggle (DOI 10.34740/kaggle/dsv/19075901).
+
+```bibtex
+@dataset{tun_med_mar_uav_litter,
+  title     = {Tunisian Mediterranean Coastal Marine Litter Dataset: Drone-Based Real-World Images
+               for Detection, Classification and Segmentation (TUN-MED-MAR-UAV-LITTER)},
+  author    = {Seddik, Hassene and Harrazi, Moataz and Chaouachi, Riadh Salah
+               and Zaaboub, Noureddine and Ouerghie, Rabie and Aouadi, Anas},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.21965497},
+  url       = {https://zenodo.org/records/21965497}
+}
+```
 
 ---
 
@@ -109,6 +158,7 @@ tables/    all    — P3 ablation / per-class tables
 params_versions/ all — pinned versions, params.yaml, REPRODUCE.md (P7)
 figures/   all    — report and pitch figures
 report/    Rayen  — report source + final PDF (≤ 10 pages)
+└── build_report.py   results/ + tables/ + figures/ -> report.html -> CoFoSegGuard_report.pdf
 pitch/     Wali   — deck, demo video, results card
 Cad/       Wali   — airframe CAD, CFD, drop test, Blender beach map
 └── blender_rejiche_beach/  Blender model of the Rejiche beach
