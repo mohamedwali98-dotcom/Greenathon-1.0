@@ -1,0 +1,3 @@
+model,G1_test_coco_mask_map50_95,G2_test_clean_coco_mask_map50_95,G2_images
+R0_baseline,51.32,51.31,261
+R2_fmcp (final),51.83,51.83,261
