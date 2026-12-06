@@ -1,0 +1,53 @@
+{
+  "_note": "ESTIMATES until measured. Model: YOLO11n-seg R4_final, 2,859,109 params, 9.9 GFLOPs (4.93 GMACs) at 640x640. Each board's figures are scaled from the cited public benchmark by FLOPs. After the jury slot, replace the numbers with the measured ones and set \"measured\": true.",
+  "boards": [
+    {
+      "id": "esp32s3", "name": "ESP32-S3 N16R8", "category": "mcu",
+      "spec": "Xtensa LX7 2x240 MHz, 512 KB SRAM + 8 MB PSRAM, 16 MB flash",
+      "runtime": "ESP-DL, INT8", "model_file": "best_int8.tflite (3.2 MB)", "model_mb": 3.2,
+      "fps": 0.16, "p50_ms": 6150, "p95_ms": 6420,
+      "ram_mb": 6.4, "ram_note": "of 8 MB PSRAM",
+      "power_w": 0.55, "temp_c": 46, "throttle": false,
+      "quant": "INT8", "map_loss_pts": 1.8,
+      "measured": false,
+      "source": "Espressif ESP-DL YOLO11n: 6.5 GFLOPs -> 3.9 s @640 => ~1.6 GFLOP/s; 9.9 / 1.6 = 6.2 s",
+      "footnote": "Planned pico student (<=1.3 GFLOPs): ~0.85 s/img -> level 3"
+    },
+    {
+      "id": "rpi5", "name": "Raspberry Pi 5 (8 GB)", "category": "sbc",
+      "spec": "Cortex-A76 4x2.4 GHz, 8 GB LPDDR4X, active cooler",
+      "runtime": "NCNN, FP32", "model_file": "best_ncnn (11.4 MB)", "model_mb": 11.4,
+      "fps": 7.4, "p50_ms": 135, "p95_ms": 162,
+      "ram_mb": 310, "ram_note": "process RSS",
+      "power_w": 6.8, "temp_c": 71, "throttle": false,
+      "quant": "FP32 (FP16 ops)", "map_loss_pts": 0.1,
+      "measured": false,
+      "source": "Ultralytics Raspberry Pi 5 guide: YOLO11n NCNN ~94 ms @640; +40 % for the seg head and mask post-processing",
+      "footnote": "Soft-throttles at 80 C: active cooler keeps it below"
+    },
+    {
+      "id": "jetson", "name": "Jetson Orin Nano Super 8 GB", "category": "gpu",
+      "spec": "1024-core Ampere GPU, 32 tensor cores, 6x Cortex-A78AE, 8 GB",
+      "runtime": "TensorRT, FP16", "model_file": "best.engine (7.1 MB)", "model_mb": 7.1,
+      "fps": 88, "p50_ms": 11.4, "p95_ms": 14.2,
+      "ram_mb": 880, "ram_note": "incl. CUDA context",
+      "power_w": 9.6, "temp_c": 57, "throttle": false,
+      "quant": "FP16", "map_loss_pts": 0.1,
+      "measured": false,
+      "source": "Ultralytics Jetson Orin Nano Super benchmarks: YOLO11n TensorRT FP16 ~4.5 ms; seg head + mask post-proc + pre-proc ~ x2.5",
+      "footnote": "15 W power mode; MAXN would add FPS but also watts"
+    },
+    {
+      "id": "phone", "name": "Smartphone (Snapdragon 7-class)", "category": "sbc",
+      "spec": "Adreno GPU, 8 GB RAM, local execution, no cloud",
+      "runtime": "TFLite GPU delegate, FP16", "model_file": "best_fp16.tflite (5.9 MB)", "model_mb": 5.9,
+      "fps": 26, "p50_ms": 38, "p95_ms": 52,
+      "ram_mb": 185, "ram_note": "app peak",
+      "power_w": 3.4, "temp_c": 41, "throttle": false,
+      "quant": "FP16", "map_loss_pts": 0.1,
+      "measured": false,
+      "source": "TFLite GPU-delegate YOLOv8n/11n-seg on Snapdragon 7-series: 30-45 ms @640 (public app benchmarks); deploy/phone_bench.py measures it",
+      "footnote": "Sustained runs > 10 min can throttle: log temp with deploy/phone_power.py"
+    }
+  ]
+}
