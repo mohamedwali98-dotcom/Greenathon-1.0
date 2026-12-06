@@ -63,14 +63,22 @@ Per class (test mask AP50-95): Cardboard 50.4 · Fabrics 36.8 · Glass 67.2 · M
 Gate rule fixed before seeing test: keep a component only if it raises **val** mask mAP50-95. R1 lowers val by 0.94 → dropped (it does raise mAP50 by +1.5 and mIoU by +1.3: sharper masks, but not at high IoU). R2 raises val by +0.77 → kept. The 25-epoch curves were still rising, so R2 was trained 25 more epochs from its last checkpoint (AdamW, lr0 5e-4): R4 raises val by another +1.11. **Final model = R4_fmcp_long** (frozen 07:20, `deploy/models/final/best.pt` + `best.onnx`); R0-long (baseline at 50 epochs) is the matched control.
 
 **Honest reading.** At the 50-epoch budget the copy-paste model is only +0.18 above the matched control on val and +0.21 on test (Ultralytics); with pycocotools the control is 0.33 *higher* (53.10 vs 52.77). Most of the gain over R0 comes from training longer; the copy-paste contribution is clear at 25 epochs (+0.77 val, +3.9 mIoU) and within seed noise at 50. The seeds of R4 and R0-long (below) decide whether it is significant. We keep R4 as final because the selection rule is val, fixed in advance; we never select on test. R3 (R1 + R2) is reported for the ablation only: it re-adds a component that failed the gate, and indeed scores below R2 on val (55.88 vs 56.46) and test (51.07): high-res mask supervision hurts even with copy-paste.
-With the jury's evaluator (pycocotools, `tables/p3_generalization.csv`) the final model scores **52.77** on test, +1.45 over R0 (51.32); at equal 25 epochs copy-paste alone gives +0.51 and test mIoU **+3.9** (63.65 vs 59.74).
+With the jury's evaluator (pycocotools, `tables/p3_generalization.csv`) the final model scores **52.77** on test, +1.45 over R0 (51.32); at equal 25 epochs copy-paste alone gives +0.51 and test mIoU **+3.9** (63.65 vs 59.74) at seed 0, but over 3 seeds this is within noise (see Seeds).
 
 <img src="../figures/p3_ablation.png" style="width:70%"><p align="center"><i>Figure 3 — ablation, test mask mAP50-95 and mIoU per row.</i></p>
 
 
 ### Seeds (mean ± std, 95 % CI, Welch t-test; `results/seeds_test.csv`)
 
-R4 and its control R0-long, seeds 0–2 (continuation seeds; running, done ~11:10). **TBD**
+Same 25-epoch budget, seeds 0–2 (Ayoub, Rayen and the laptop). 95 % CI = mean ± t(0.975, 2)·std/√3.
+
+| Row | n | Val mask mAP50-95 | Test mask mAP50-95 | Test mAP (pycocotools) | Test mIoU |
+|---|---|---|---|---|---|
+| R0 baseline | 3 | 55.21 ± 1.02 (CI ± 2.53) | 51.68 ± 0.47 (± 1.17) | 51.07 ± 0.49 | 61.38 ± 1.42 |
+| R2 SAM copy-paste | 3 | 55.47 ± 1.21 (CI ± 3.00) | 50.89 ± 0.90 (± 2.24) | 50.76 ± 1.18 | 60.84 ± 2.97 |
+| R3 DINOv2 + copy-paste | 3 | 50.40 ± 0.82 | 47.88 ± 1.00 | 46.63 ± 1.03 | 59.17 ± 1.41 |
+
+Welch t-test R2 vs R0: val p = 0.79, test p = 0.27, mIoU p = 0.80. **Honest reading:** with 3 seeds the copy-paste gain seen at seed 0 (+0.77 val, +3.9 mIoU) is inside seed-to-seed noise; the data does not show that it helps or hurts. The seed runs of R4 and R0-long (50 epochs) stopped at 08:40 without writing a result, so those two rows stay at n = 1. R3-DINOv2 is clearly lower (−4.8 val). Source: `results/seeds_test.csv`.
 
 ### Generalization (never-seen images)
 
