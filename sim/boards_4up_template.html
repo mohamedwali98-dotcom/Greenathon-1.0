@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>P5 - 4-board simulation</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0e1116; color: #e6e6e6; font: 13px/1.35 system-ui, Segoe UI, sans-serif; }
+  #grid { display: grid; grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 6px; height: calc(100% - 28px); padding: 6px; }
+  .q { background: #161b22; border: 1px solid #2b323c; border-radius: 6px; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; min-height: 0; }
+  .hd { padding: 6px 10px; border-bottom: 1px solid #2b323c; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .hd b { font-size: 15px; }
+  .cat { color: #9aa4b2; }
+  .tag { margin-left: auto; font-size: 11px; padding: 1px 6px; border-radius: 3px; background: #6b4e00; color: #ffd66b; }
+  .tag.ok { background: #114d22; color: #7ee29a; }
+  .bd { display: grid; grid-template-columns: minmax(0, 1fr) 260px; min-height: 0; }
+  .view { position: relative; background: #000; min-height: 0; overflow: hidden; }
+  .view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .bd > div:last-child { overflow-y: auto; min-height: 0; }
+  .hud { position: absolute; left: 8px; top: 8px; background: #000a; padding: 4px 8px; border-radius: 4px; font: 600 14px ui-monospace, Consolas, monospace; }
+  .src { position: absolute; left: 8px; bottom: 10px; background: #000a; padding: 2px 6px; border-radius: 3px; font-size: 11px; color: #cfd6df; }
+  .bar { position: absolute; left: 0; bottom: 0; height: 4px; background: #3fa9f5; width: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  td { padding: 3px 8px; border-bottom: 1px solid #222a33; vertical-align: top; }
+  td:first-child { color: #9aa4b2; white-space: nowrap; }
+  td:last-child { font-variant-numeric: tabular-nums; }
+  .pts { font-weight: 600; color: #7ee29a; }
+  .warn { color: #ff9b6b; }
+  .foot { padding: 4px 8px; color: #8b95a3; font-size: 11px; font-style: italic; }
+  #note { height: 22px; padding: 3px 10px; color: #8b95a3; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<div id="grid"></div>
+<div id="note"></div>
+<script>
+const DATA = /*DATA*/null;
+const T0 = performance.now();
+document.getElementById("note").textContent = DATA.note;
+
+function quantile(xs, q) { const s = [...xs].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; }
+function gauss() { return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()); }
+function fmt(x) { return x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2); }
+
+for (const b of DATA.boards) {
+  const el = document.createElement("div");
+  el.className = "q";
+  el.innerHTML = `
+    <div class="hd"><b>${b.name}</b><span class="cat">${b.category_name} &middot; ${b.runtime}</span>
+      <span class="tag ${b.measured ? "ok" : ""}">${b.measured ? "MEASURED" : "ESTIMATED"}</span></div>
+    <div class="bd">
+      <div class="view"><img><div class="hud"></div><div class="src">Drone camera · Blender Rejiche Beach · 5 m AGL · 640×640</div><div class="bar"></div></div>
+      <div><table>
+        <tr><td>FPS</td><td><span class="fps"></span> <span class="pts">L${b.level} &rarr; ${b.fps_pts}/6</span></td></tr>
+        <tr><td>Latency p50 / p95</td><td><span class="lat"></span> ms <span class="pts">${b.lat_pts}/4</span></td></tr>
+        <tr><td>RAM</td><td>${b.ram_mb} MB <span class="cat">${b.ram_note}</span></td></tr>
+        <tr><td>Model size</td><td>${b.model_mb} MB <span class="cat">${b.model_file}</span></td></tr>
+        <tr><td>Power</td><td>${b.power_w} W</td></tr>
+        <tr><td>Energy / image</td><td>${fmt(b.j_per_img)} J</td></tr>
+        <tr><td>FPS / W</td><td>${fmt(b.fps_per_w)}</td></tr>
+        <tr><td>Energy so far</td><td class="ej"></td></tr>
+        <tr><td>Temperature</td><td class="tc"></td></tr>
+        <tr><td>Quant. mAP loss</td><td>${b.quant}: &minus;${b.map_loss_pts} pts</td></tr>
+        <tr><td>Complexity</td><td>9.9 GFLOPs &middot; 4.93 GMACs<br>2.86 M params</td></tr>
+        <tr><td>Board</td><td class="cat">${b.spec}</td></tr>
+      </table><div class="foot">${b.footnote}<br>Source: ${b.source}</div></div>
+    </div>`;
+  document.getElementById("grid").appendChild(el);
+  run(b, el);
+}
+
+function run(b, el) {
+  const img = el.querySelector("img"), hud = el.querySelector(".hud"), bar = el.querySelector(".bar");
+  const sigma = Math.log(b.p95_ms / b.p50_ms) / 1.645;       // log-normal latency: hits the stated p50 and p95
+  const lats = [];
+  const sample = () => b.p50_ms * Math.exp(sigma * gauss());
+  let k = Math.floor(Math.random() * DATA.frames.length), start = performance.now(), cur = sample();
+  img.src = DATA.frames[k];
+  // Simulated board clock: each tick completes every inference whose sampled latency has elapsed.
+  // FPS comes from the simulated latencies, so browser timer throttling cannot change the numbers.
+  setInterval(() => {
+    const now = performance.now(), t = (now - T0) / 1000;
+    for (let n = 0; now - start >= cur && n < 1000; n++) {
+      start += cur;
+      lats.push(cur); if (lats.length > 300) lats.shift();
+      cur = sample();
+      k = (k + 1) % DATA.frames.length;
+    }
+    if (now - start > cur) start = now;                       // fell >1000 frames behind (tab asleep): resync
+    if (img.src !== DATA.frames[k]) img.src = DATA.frames[k];
+    const shownFps = lats.length ? 1000 / (lats.reduce((a, x) => a + x, 0) / lats.length) : b.fps;
+    el.querySelector(".fps").textContent = fmt(shownFps);
+    el.querySelector(".lat").textContent = lats.length >= 5 ? `${fmt(quantile(lats, .5))} / ${fmt(quantile(lats, .95))}` : `${b.p50_ms} / ${b.p95_ms}`;
+    el.querySelector(".ej").textContent = `${fmt(b.power_w * t)} J (${t.toFixed(0)} s)`;
+    const temp = b.temp_c - (b.temp_c - 25) * Math.exp(-t / 90);  // warms up from 25 C, 90 s time constant
+    el.querySelector(".tc").innerHTML = `${temp.toFixed(1)} &deg;C &middot; ${b.throttle ? '<span class="warn">throttling</span>' : "no throttling"}`;
+    hud.textContent = `${fmt(shownFps)} FPS · ${fmt(cur)} ms`;
+    bar.style.width = `${Math.min(100, 100 * (now - start) / cur)}%`;
+  }, 100);
+}
+</script>
+</body>
+</html>
