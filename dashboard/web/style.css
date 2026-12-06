@@ -197,3 +197,42 @@ nav a.active svg { color: var(--drone); }
 .pipe .stage.teach span { font: 600 .95rem var(--mono); color: var(--drone); }
 .pipe .stage.student { border-color: var(--drone); }
 .scatter-box { min-height: 260px; }
+
+/* Mission report page */
+.rp-page { display: flex; flex-direction: column; gap: 12px; }
+.rp-page .page-head { margin-bottom: 0; }
+.rp-banner { display: flex; align-items: baseline; gap: 14px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); }
+.rp-banner b { color: var(--text); font-size: 1.05rem; }
+.rp-banner.done { border-color: rgba(34, 197, 94, .5); background: rgba(34, 197, 94, .08); }
+.rp-banner.done b { color: var(--base); font-size: 1.3rem; }
+.rp-count { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: .85rem; color: var(--muted); }
+.rp-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+.rp-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.rp-chip { display: inline-flex; align-items: center; gap: 6px; background: none; color: var(--muted); border: 1px solid var(--line); border-radius: 14px; padding: 4px 11px; font: inherit; font-size: .85rem; cursor: pointer; }
+.rp-chip i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--cc); }
+.rp-chip.on { color: var(--text); border-color: var(--cc); }
+.rp-chip.on i { background: var(--cc); }
+.rp-gt { display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.rp-gt input { accent-color: var(--drone); margin: 0; }
+.rp-export { margin-left: auto; display: flex; gap: 6px; }
+.rp-btn { background: rgba(34, 211, 238, .1); color: var(--drone); border: 1px solid var(--drone); border-radius: 6px; padding: 5px 12px; font: 600 .85rem var(--sans); cursor: pointer; }
+.rp-btn:hover { background: rgba(34, 211, 238, .2); }
+.rp-mapwrap { position: relative; height: clamp(300px, 52vh, 620px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+#rp-map { position: absolute; inset: 0; }
+.rp-legend { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; min-height: 22px; }
+.rp-note { color: var(--muted); font-size: .85rem; }
+.rp-k { display: inline-flex; align-items: center; gap: 6px; font: 600 .95rem var(--mono); }
+.rp-k i { width: 12px; height: 12px; border-radius: 50%; border: 3px solid; }
+.rp-k i.dash { border-style: dashed; border-width: 2px; }
+.rp-zlab { text-align: center; color: var(--text); background: rgba(11, 16, 22, .82); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; line-height: 1.2; }
+.rp-zlab b { display: block; font-size: 1.05rem; }
+.rp-zlab span { display: block; font: 600 .95rem var(--mono); }
+.rp-zlab small { color: var(--muted); font-size: .8rem; }
+.rp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.rp-sw { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+.rp-bar { display: block; height: 8px; background: var(--grid); border-radius: 4px; min-width: 70px; }
+.rp-bar b { display: block; height: 100%; border-radius: 4px; background: var(--muted); min-width: 1px; }
+.rp-bar b.p { background: var(--drone); }
+.rp-altchart { min-height: 200px; margin-top: 8px; }
+.rp-page .tbl .tag { margin-left: 6px; }
+@media (max-width: 1100px) { .rp-grid { grid-template-columns: 1fr; } }
