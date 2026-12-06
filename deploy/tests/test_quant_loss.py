@@ -20,3 +20,11 @@ def test_load_evaluator_missing_module_is_explicit():
 def test_load_evaluator_resolves_callable():
     fn = load_evaluator("json:dumps")
     assert fn({"a": 1}) == '{"a": 1}'
+
+
+def test_remap_ids_maps_ultralytics_stems_to_gt_ids():
+    from quant_loss import remap_ids
+
+    gt = {"images": [{"id": 1, "file_name": "a_jpg.jpg"}, {"id": 2, "file_name": "17.jpg"}]}
+    preds = [{"image_id": "a_jpg"}, {"image_id": 17}]
+    assert [p["image_id"] for p in remap_ids(preds, gt)] == [1, 2]

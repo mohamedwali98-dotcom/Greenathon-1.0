@@ -1,4 +1,4 @@
 model,file,params,gflops,macs_g,size_mb
-fp32_pt,deploy\models\rayen_f1\best.pt,2859109,9.8612224,4.9306112,6.042
-tflite_fp16,deploy\models\rayen_f1\best_fp16.tflite,2859109,9.8612224,4.9306112,5.865
-tflite_int8,deploy\models\rayen_f1\best_int8.tflite,2859109,9.8612224,4.9306112,3.213
+fp32_pt,deploy\models\R4_final\best.pt,2859109,9.8612224,4.9306112,6.041
+tflite_fp16,deploy\models\R4_final\best_fp16.tflite,2859109,9.8612224,4.9306112,5.865
+tflite_int8,deploy\models\R4_final\best_int8_dynamic.tflite,2859109,9.8612224,4.9306112,3.183

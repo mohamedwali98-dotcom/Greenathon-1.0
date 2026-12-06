@@ -1,0 +1,4 @@
+model,split,mask_map50_95,loss_pt,ultra_mask_map50_95,pred_json
+fp32_pt,val,0.5911349092415771,0.0,0.5880334392953129,D:\Projects 2026\Greenathone 1.0\results\raw\quant_val\best_val\predictions.json
+tflite_fp16,val,0.591323751761832,-0.01888425202549726,0.5914124317315981,D:\Projects 2026\Greenathone 1.0\results\raw\quant_val\best_fp16_val\predictions.json
+tflite_int8,val,0.5884700838451389,0.26648253964381974,0.588376546768687,D:\Projects 2026\Greenathone 1.0\results\raw\quant_val\best_int8_dynamic_val\predictions.json

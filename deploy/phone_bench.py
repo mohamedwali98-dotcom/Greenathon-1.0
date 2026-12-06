@@ -29,7 +29,7 @@ CSV_FIELDS = [
 ]
 
 _PER_RUN = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*ms\s*$", re.IGNORECASE)
-_STAT = re.compile(r"^count=(\d+)\s+(.*)$")
+_STAT = re.compile(r"^(?:INFO:\s*)?count=(\d+)\s+(.*)$")  # newer builds prefix "INFO: "
 
 
 def read_text(path: str | Path) -> str:
@@ -146,6 +146,8 @@ def main() -> None:
         ms = parse_times(read_text(a.times_file))
         row.update(latency_stats(ms), runs=len(ms), std_ms=float(np.std(ms)), min_ms=min(ms), max_ms=max(ms),
                    timing_source=f"per-run {a.times_file}")  # all timing columns from one source
+    elif "median_ms" in s and "p95_ms" in s:  # newer benchmark_model prints per-run percentiles itself
+        row.update(p50_ms=s["median_ms"], p95_ms=s["p95_ms"], timing_source="benchmark_model avg/median/p95")
     else:
         print("NOTE: no --times-file -> p50_ms/p95_ms left empty (benchmark_model has no per-run times)")
     print(append_row(row))

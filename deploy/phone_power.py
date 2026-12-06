@@ -16,13 +16,15 @@ from __future__ import annotations
 
 import argparse
 import csv
+import re
 import subprocess
 import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 BATT = "/sys/class/power_supply/battery"
-SHELL_CMD = f"cat {BATT}/current_now {BATT}/voltage_now {BATT}/temp; cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null"
+# battery/current_now is root-only on Android 16 (Redmi Note 14 Pro+): no phone-side W, energy comes from the USB meter
+SHELL_CMD = "dumpsys battery | grep -E '^  (voltage|temperature):'; echo ZONES; cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null"
 FIELDS = ["t_s", "current_raw", "voltage_raw", "power_w", "batt_temp_c", "max_zone_c"]
 
 
@@ -48,14 +50,15 @@ def _zone_c(v: int) -> float | None:
 
 
 def parse_sample(text: str) -> dict:
-    vals = [int(x) for x in text.split() if x.lstrip("-").isdigit()]
-    cur, volt, btemp, zones = vals[0], vals[1], vals[2], vals[3:]
+    batt, _, zone_text = text.partition("ZONES")
+    kv = dict(re.findall(r"(voltage|temperature):\s*(-?\d+)", batt))
+    zones = [int(x) for x in zone_text.split() if x.lstrip("-").isdigit()]
     temps = [c for v in zones if (c := _zone_c(v)) is not None]
     return {
-        "current_raw": cur,
-        "voltage_raw": volt,
-        "power_w": power_from_raw(cur, volt),
-        "batt_temp_c": btemp / 10,
+        "current_raw": None,
+        "voltage_raw": int(kv["voltage"]),
+        "power_w": None,
+        "batt_temp_c": int(kv["temperature"]) / 10,
         "max_zone_c": max(temps) if temps else None,
     }
 
@@ -86,12 +89,13 @@ def log(seconds: int, tag: str, interval: float = 1.0) -> Path:
 def write_energy(fps: float, meter_idle_w: float | None, meter_load_w: float | None) -> Path:
     """Phone-reported W (from power_idle/power_load.csv) next to the USB meter's W."""
     res = REPO / "results"
-    phone = (mean_power(res / "power_idle.csv"), mean_power(res / "power_load.csv"))
-    rows = [{"source": "phone_battery", "idle_w": phone[0], "load_w": phone[1], "fps": fps,
-             **energy_metrics(phone[1], phone[0], fps)}]
+    res.mkdir(parents=True, exist_ok=True)
+    rows = []  # no phone_battery row: this phone does not expose battery current (see SHELL_CMD)
     if meter_idle_w is not None and meter_load_w is not None:
         rows.append({"source": "usb_meter", "idle_w": meter_idle_w, "load_w": meter_load_w, "fps": fps,
                      **energy_metrics(meter_load_w, meter_idle_w, fps)})
+    if not rows:
+        raise SystemExit("pass --meter-idle-w and --meter-load-w (USB meter readings)")
     out = res / "energy_phone.csv"
     with open(out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))

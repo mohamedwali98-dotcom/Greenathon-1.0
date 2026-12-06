@@ -97,7 +97,7 @@ Airframe (from `tools/derive_airframe.py`, written to `fc/vehicle.json`):
 | Item | Value | Source |
 |---|---|---|
 | Layout | '+' quad, rotors at (±0.075, 0) and (0, ±0.075) m, 0.241 m tip to tip | Part1 body: motor pods at the 4 arm tips |
-| Structure | body 67.9 g + 52 mm cover disc 7.2 g | STL volume × CFRP ρ = 1600 kg/m³ (`Cad/Choque test`) |
+| Structure | body 67.9 g + 52 mm cover disc 7.2 g | STL volume × CFRP ρ = 1600 kg/m³ (`Cad/Drop test`) |
 | Motors | 4 × 9 g (1404 class) | **assumed** (the STL is a 16 mm can outline) |
 | Props | 4 × 1.5 g, 91 mm (3.5") | Part4 size; mass **assumed** (polycarbonate) |
 | Camera | 12 g | **assumed** |
@@ -109,7 +109,7 @@ Airframe (from `tools/derive_airframe.py`, written to `fc/vehicle.json`):
 | Rotors | thrust = 2.45e-7 ω², max 3500 rad/s (3.0 N per rotor), torque/thrust 0.010 m, time constants 12.5 / 25 ms | **assumed** (1404 motor, 3.5" prop, 4S); hover 1547 rad/s = 44 % of max, thrust/weight 5.1 |
 
 Aerodynamics:
-- Body drag: Cd 0.77 on A = 50.7 cm² (OpenFOAM, `Cad/Aero dynamic resictance`), 0.55 N at 15 m/s.
+- Body drag: Cd 0.77 on A = 50.7 cm² (OpenFOAM, `Cad/Aerodynamic resistance`), 0.55 N at 15 m/s.
   6-DOF sim: quadratic. Gazebo: `WindEffects` is linear, F = k (v_wind − v_drone), so the CFD drag is linearised at
   8 m/s (0.019 N/(m/s)).
 - Rotor drag (H-force, not in the CFD run): 1e-5 · Σω · v per rotor set, i.e. 0.062 N/(m/s) at hover, **assumed**

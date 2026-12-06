@@ -1,0 +1,28 @@
+﻿INFO: STARTING!
+INFO: Log parameter values verbosely: [0]
+INFO: Min num runs: [50]
+INFO: Min warmup runs: [10]
+INFO: Report the peak memory footprint: [1]
+INFO: Graph: [/data/local/tmp/m_fp16.tflite]
+INFO: Signature to run: []
+INFO: Use gpu: [1]
+INFO: Loaded model /data/local/tmp/m_fp16.tflite
+INFO: GPU delegate created.
+INFO: Loaded OpenCL library with dlopen.
+INFO: Explicitly applied GPU delegate, and the model graph will be completely executed by the delegate.
+INFO: The input model file size (MB): 5.865
+INFO: Initialized session in 2492.76ms.
+INFO: Running benchmark for at least 10 iterations and at least 0.5 seconds but terminate if exceeding 150 seconds.
+INFO: count=10 first=102990 curr=80515 min=78208 max=102990 avg=82017.2 std=7052 p5=78208 median=80177 p95=102990
+
+INFO: Running benchmark for at least 50 iterations and at least 1 seconds but terminate if exceeding 150 seconds.
+INFO: count=50 first=80234 curr=79293 min=76141 max=81547 avg=79223.3 std=1545 p5=76524 median=79656 p95=81320
+
+INFO: Inference timings in us: Init: 2492761, First inference: 102990, Warmup (avg): 82017.2, Inference (avg): 79223.3
+INFO: Note: as the benchmark tool itself affects memory footprint, the following is only APPROXIMATE to the actual memory footprint of the model at runtime. Take the information at your discretion.
+INFO: Memory footprint delta from the start of the tool (MB): init=90.8555 overall=105.836
+INFO: Overall peak memory footprint (MB) via periodic monitoring: 116.188
+INFO: Memory status at the end of exeution:
+INFO: - VmRSS              : 116 MB
+INFO: + RssAnnon           : 52 MB
+INFO: + RssFile + RssShmem : 64 MB

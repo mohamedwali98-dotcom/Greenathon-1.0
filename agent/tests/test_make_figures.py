@@ -32,7 +32,7 @@ def test_console_from_jsonl_matches_agent_print_format(tmp_path):
 
 def test_demo_runs_real_agent_and_writes_figures_and_captions(tmp_path):
     figs = tmp_path / "figures"
-    made = mf.main(["--demo", "--figures", str(figs)])
+    made = mf.main(["--demo", "--figures", str(figs), "--screenshot", str(tmp_path / "missing.png")])
     names = sorted(p.name for p in figs.glob("agent_*.png"))
     assert names == ["agent_ablation_table.png", "agent_pareto.png", "agent_run_log.png",
                      "agent_workflow_diagram.png"]
@@ -48,5 +48,24 @@ def test_demo_runs_real_agent_and_writes_figures_and_captions(tmp_path):
 def test_real_mode_skips_figures_without_inputs(tmp_path):
     figs = tmp_path / "figures"
     made = mf.main(["--figures", str(figs), "--results", str(tmp_path / "none"),
-                    "--ablation", str(tmp_path / "none.csv"), "--log", str(tmp_path / "none.jsonl")])
+                    "--ablation", str(tmp_path / "none.csv"), "--log", str(tmp_path / "none.jsonl"),
+                    "--screenshot", str(tmp_path / "missing.png")])
     assert [m["file"] for m in made] == ["agent_workflow_diagram.png"]
+
+
+def test_n8n_screenshot_is_copied_and_captioned_when_present(tmp_path):
+    shot = tmp_path / "workflow_diagram.png"
+    mf.render_console("x", shot, title="stand-in screenshot")
+    figs = tmp_path / "figures"
+    mf.main(["--figures", str(figs), "--results", str(tmp_path / "none"), "--ablation", str(tmp_path / "n.csv"),
+             "--log", str(tmp_path / "n.jsonl"), "--screenshot", str(shot)])
+    assert (figs / "agent_n8n_canvas.png").read_bytes() == shot.read_bytes()
+    captions = (figs / "agent_CAPTIONS.md").read_text(encoding="utf-8")
+    assert "agent_n8n_canvas.png" in captions and "screenshot" in captions.lower()
+
+
+def test_no_n8n_screenshot_no_canvas_figure(tmp_path):
+    figs = tmp_path / "figures"
+    mf.main(["--figures", str(figs), "--results", str(tmp_path / "none"), "--ablation", str(tmp_path / "n.csv"),
+             "--log", str(tmp_path / "n.jsonl"), "--screenshot", str(tmp_path / "missing.png")])
+    assert not (figs / "agent_n8n_canvas.png").exists()

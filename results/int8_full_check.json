@@ -1,0 +1,11 @@
+{
+  "model": "deploy/models/R4_final/best_int8.tflite (full integer, int8 I/O)",
+  "split": "val",
+  "n_images": 50,
+  "output_scale": 2.5451149940490723,
+  "output_zero_point": -126,
+  "max_class_score_over_images": 0.0,
+  "images_with_any_score_ge_0.25": 0,
+  "cause": "one output tensor holds pixel boxes (0-640) and class scores (0-1) under one int8 scale; scores quantize to 0",
+  "consequence": "no detection survives conf 0.25: mask mAP ~ 0; use FP16 (GPU) or dynamic-range INT8 instead"
+}
