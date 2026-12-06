@@ -50,7 +50,7 @@ export function mount(el, ctx) {
             <g id="tl-base" fill="${C.muted}" opacity=".45"></g>
             <g id="tl-past" fill="${C.drone}" clip-path="url(#tl-clip)"></g>
           </svg>
-          <input type="range" id="tl-range" min="0" max="${dur}" step="0.1" value="0" aria-label="Mission time">
+          <input type="range" id="tl-range" min="0" max="${dur}" step="any" value="0" aria-label="Mission time">
         </div>
       </div>
     </div>`;
