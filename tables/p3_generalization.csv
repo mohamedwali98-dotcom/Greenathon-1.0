@@ -2,3 +2,4 @@ model,G1_test_coco_mask_map50_95,G2_test_clean_coco_mask_map50_95,G2_images
 R0_baseline (25 ep),51.32,51.31,261
 R2_fmcp (25 ep),51.83,51.83,261
 "R4_fmcp_long (50 ep, final)",52.77,52.77,261
+"R0_long (50 ep, control)",53.1,53.09,261

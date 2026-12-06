@@ -58,9 +58,11 @@ Per class (test mask AP50-95): Cardboard 50.4 · Fabrics 36.8 · Glass 67.2 · M
 | R2 | SAM 2.1 copy-paste | **56.46** | 51.88 | −0.14 | **63.65** |
 | R3 | R1 + R2 | 55.88 | 51.07 | −0.95 | 60.23 |
 | R4 | R2 trained 25 more epochs (50 total) | **57.57** | **52.70** | +0.68 | 63.28 |
-| R0-long | R0 trained 50 epochs (control) | TBD | TBD | | |
+| R0-long | R0 trained 50 epochs (control) | 57.39 | 52.49 | +0.47 | 63.38 |
 
-Gate rule fixed before seeing test: keep a component only if it raises **val** mask mAP50-95. R1 lowers val by 0.94 → dropped (it does raise mAP50 by +1.5 and mIoU by +1.3: sharper masks, but not at high IoU). R2 raises val by +0.77 → kept. The 25-epoch curves were still rising, so R2 was trained 25 more epochs from its last checkpoint (AdamW, lr0 5e-4): R4 raises val by another +1.11. **Final model = R4_fmcp_long** (frozen 07:20, `deploy/models/final/best.pt` + `best.onnx`); R0-long (baseline at 50 epochs) is the matched control. R3 (R1 + R2) is reported for the ablation only: it re-adds a component that failed the gate, and indeed scores below R2 on val (55.88 vs 56.46) and test (51.07): high-res mask supervision hurts even with copy-paste.
+Gate rule fixed before seeing test: keep a component only if it raises **val** mask mAP50-95. R1 lowers val by 0.94 → dropped (it does raise mAP50 by +1.5 and mIoU by +1.3: sharper masks, but not at high IoU). R2 raises val by +0.77 → kept. The 25-epoch curves were still rising, so R2 was trained 25 more epochs from its last checkpoint (AdamW, lr0 5e-4): R4 raises val by another +1.11. **Final model = R4_fmcp_long** (frozen 07:20, `deploy/models/final/best.pt` + `best.onnx`); R0-long (baseline at 50 epochs) is the matched control.
+
+**Honest reading.** At the 50-epoch budget the copy-paste model is only +0.18 above the matched control on val and +0.21 on test (Ultralytics); with pycocotools the control is 0.33 *higher* (53.10 vs 52.77). Most of the gain over R0 comes from training longer; the copy-paste contribution is clear at 25 epochs (+0.77 val, +3.9 mIoU) and within seed noise at 50. The seeds of R4 and R0-long (below) decide whether it is significant. We keep R4 as final because the selection rule is val, fixed in advance; we never select on test. R3 (R1 + R2) is reported for the ablation only: it re-adds a component that failed the gate, and indeed scores below R2 on val (55.88 vs 56.46) and test (51.07): high-res mask supervision hurts even with copy-paste.
 With the jury's evaluator (pycocotools, `tables/p3_generalization.csv`) the final model scores **52.77** on test, +1.45 over R0 (51.32); at equal 25 epochs copy-paste alone gives +0.51 and test mIoU **+3.9** (63.65 vs 59.74).
 
 <img src="../figures/p3_ablation.png" style="width:70%"><p align="center"><i>Figure 3 — ablation, test mask mAP50-95 and mIoU per row.</i></p>
@@ -68,7 +70,7 @@ With the jury's evaluator (pycocotools, `tables/p3_generalization.csv`) the fina
 
 ### Seeds (mean ± std, 95 % CI, Welch t-test; `results/seeds_test.csv`)
 
-At the shared 25-epoch budget: R0 and R2, seeds 0–2 (running; table filled automatically). **TBD**
+R4 and its control R0-long, seeds 0–2 (continuation seeds; running, done ~11:10). **TBD**
 
 ### Generalization (never-seen images)
 
@@ -76,6 +78,8 @@ At the shared 25-epoch budget: R0 and R2, seeds 0–2 (running; table filled aut
 |---|---|---|---|
 | G1 | official test (262 images), pycocotools | 51.32 | **52.77** |
 | G2 | G1 minus near-duplicates of train/val (261) | 51.31 | **52.77** |
+
+Matched 50-epoch control R0-long: G1 53.10, G2 53.09.
 
 G1 ≈ G2: the one near-duplicate image does not inflate the score.
 
