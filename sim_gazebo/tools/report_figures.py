@@ -2,7 +2,8 @@
 """Report figures from real Gazebo runs (logs in results/, nadir frames in sim_gazebo/out/frames):
 
     python sim_gazebo/tools/report_figures.py
-writes figures/gazebo_{pid_step_before_after, pid_tracking_before_after, wind_profile, nadir_frames}.png.
+writes figures/gazebo_{pid_step_before_after, pid_tracking_before_after, wind_profile, nadir_frames, nadir_frame,
+chase_view}.png.
 
 "before" = the PID upgrades switched off (no feed-forward, no back-calculation anti-windup, unfiltered derivative;
 the integral clamp stays), flown with run_mission.py --gains (see figures/gazebo_CAPTIONS.md);
@@ -125,20 +126,35 @@ def nadir_fig(plt, fig_dir, frames_dir, n=3):
         ax.set_title(f"t = {float(r['t_sim']):.1f} s   x {float(r['x']):.1f} m, y {float(r['y']):.1f} m, "
                      f"z {float(r['z']):.1f} m", fontsize=9, loc="left")
         ax.set_axis_off()
-    fig.suptitle("Nadir camera frames (1280×960, HFOV 65.5°, 2 Hz) over the litter field, Gazebo", x=0.01, ha="left")
+    fig.suptitle("Nadir camera frames (1280×960, HFOV 65.5°, 2 Hz) over Rejiche Beach (Ayoub's Blender scene), Gazebo", x=0.01, ha="left")
     save(plt, fig, fig_dir, "nadir_frames")
+    Image.open(os.path.join(frames_dir, rows[len(rows) // 2]["file"])).save(os.path.join(fig_dir, "gazebo_nadir_frame.png"))
+    print("->", os.path.relpath(os.path.join(fig_dir, "gazebo_nadir_frame.png"), ROOT))
+
+
+def chase_fig(fig_dir, chase_dir):
+    """Middle chase-camera frame of the run as a full-size PNG."""
+    files = sorted(f for f in os.listdir(chase_dir) if f.endswith(".jpg")) if os.path.isdir(chase_dir) else []
+    if not files:
+        print(f"no chase frames in {chase_dir}: skip chase view")
+        return
+    from PIL import Image
+    Image.open(os.path.join(chase_dir, files[len(files) // 2])).save(os.path.join(fig_dir, "gazebo_chase_view.png"))
+    print("->", os.path.relpath(os.path.join(fig_dir, "gazebo_chase_view.png"), ROOT))
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--figures", default=os.path.join(ROOT, "figures"))
     ap.add_argument("--frames", default=os.path.join(SIM, "out", "frames"))
+    ap.add_argument("--chase", default=os.path.join(SIM, "out", "frames_wind4_chase"))
     a = ap.parse_args()
     plt = setup()
     os.makedirs(a.figures, exist_ok=True)
     step_fig(plt, a.figures)
     wind_fig(plt, a.figures)
     nadir_fig(plt, a.figures, a.frames)
+    chase_fig(a.figures, a.chase)
 
 
 if __name__ == "__main__":

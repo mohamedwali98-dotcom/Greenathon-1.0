@@ -33,7 +33,22 @@ frames in `sim_gazebo/out/frames/` (+ `frames.csv`: sim time and drone pose per 
 | `python -m pytest sim_gazebo/tests -q` | unit tests (pure Python, no Gazebo) |
 
 Regenerate the model/world after a CAD change: `python sim_gazebo\tools\derive_airframe.py` (needs `trimesh`), then
-`python sim_gazebo\tools\make_sdf.py`.
+`python sim_gazebo\tools\make_sdf.py`. After a change to Ayoub's beach scene, first re-export it (Blender 5.3, ~12 min):
+`D:\blender\blender.exe -b Cad\blender_rejiche_beach\rejiche_beach_sim.blend --python sim_gazebo\tools\export_rejiche.py`
+(`--world procedural` in `make_sdf.py` gives back the earlier flat sand beach with primitive litter).
+
+## World: Plage de Rejiche (Mahdia), from Ayoub's Blender scene
+
+`tools/export_rejiche.py` turns `Cad/blender_rejiche_beach/rejiche_beach_sim.blend` into `models/rejiche_beach/`:
+the terrain (2 cm/px texture over a 112 × 46 m patch around the litter field, coarse texture for the rest of the
+3.6 km beach), the sea surface, all **240 litter pieces** (29 real-scale prototypes of the 7 TUN-MED-MAR-UAV-LITTER
+classes, at their Blender poses; class per piece in `parts.json`), 261 limestone stones, dune scrub, posidonia,
+palms and the Mahdia villas. Gazebo cannot run Blender's procedural shaders, so each material's RGB base colour is
+**baked** to a texture (Emission bake, Cycles); the thermal/LWIR shading and the shader's bump detail (sand
+ripples) do not carry over, only the RGB colours. Far terrain, sea, stones and posidonia are decimated for size.
+Coordinates: Gazebo = Blender + (16, −6, −0.458) m, so the survey strip (x 2–32, y 2–18) lies in the dense litter
+zone above the waterline and the take-off point is on the ground at z = 0. The beach rises inland, so at the
+CSV's z = 5 m the drone is 4.1–5.0 m above the sand over the strip (inside 3–7 m).
 
 ## Mission CSV contract
 
@@ -61,8 +76,7 @@ Defaults: 5 m altitude, 1.5 m/s, 60 % side overlap → footprint 6.43 × 4.82 m,
 1. **Waypoint survey missions** (`fc/mission.py`, `fc/flight.py`): CSV → trapezoidal (a ≤ 0.6 m/s²) path through the
    waypoints; the controller gets position, velocity and acceleration references.
 2. **Nadir camera** in the SDF (`nadir_camera`, 1280 × 960, HFOV 65.5° = 28 mm lens on a 36 mm sensor like the Blender
-   scene's `Cam_Drone_Nadir`, 2 Hz) over a beach world with ~80 litter items (bottles, cans, bags, styrofoam,
-   flip-flops) and distractors (rocks, driftwood, seaweed) on a tiled procedural sand texture. A second
+   scene's `Cam_Drone_Nadir`, 2 Hz) over Ayoub's Rejiche Beach scene (240 litter pieces, stones, posidonia; see "World" above). A second
    `chase_camera` (960 × 540, 8 Hz) behind the drone gives the pitch video.
 3. **Controller upgrades** (`fc/pid.py`, `fc/control.py`, unit-tested without Gazebo):
    integral clamping + back-calculation anti-windup (the back-calculation only bleeds the integral towards zero, so a
@@ -113,24 +127,39 @@ the control loop (wind arrows/camera follow run in `wind_viz.py`), respawn inste
 ## Results
 
 One full survey per run (take-off, hold, 2 m step, transit, 5 lanes × 30 m at 5 m / 1.5 m/s, return, land;
-190 s), flown on 2026-12-05. "wind4" = 4 m/s mean blowing across the lanes, 1.6 m/s sinusoidal gust (5 s),
+190 s), Gazebo runs flown on 2026-12-06 over Rejiche Beach (6-DOF on 2026-12-05). "wind4" = 4 m/s mean blowing across the lanes, 1.6 m/s sinusoidal gust (5 s),
 0.6 m/s turbulence σ (gusts up to 7.3 m/s). Full table: `results/gazebo_metrics.csv`.
 
 | Metric | Gazebo calm | Gazebo wind4 | 6-DOF calm | 6-DOF wind4 |
 |---|---|---|---|---|
-| Cross-track RMS / max on the legs | 2.0 / 7.1 cm | 7.0 / 20.1 cm | 1.5 / 5.8 cm | 7.1 / 18.4 cm |
+| Cross-track RMS / max on the legs | 2.0 / 7.1 cm | 6.1 / 15.1 cm | 1.5 / 5.8 cm | 7.1 / 18.4 cm |
 | Altitude inside 3–7 m (survey) | 100 % (5.00 m ± 0.2 mm RMS) | 100 % | 100 % | 100 % (4.97–5.04 m) |
-| Ground speed max / mean (survey) | 1.58 / 1.24 m/s | 1.60 / 1.24 m/s | 1.55 / 1.24 m/s | 1.60 / 1.24 m/s |
+| Ground speed max / mean (survey) | 1.58 / 1.24 m/s | 1.59 / 1.25 m/s | 1.55 / 1.24 m/s | 1.60 / 1.24 m/s |
 | Share of survey samples ≤ 2 m/s | 100 % | 100 % | 100 % | 100 % |
-| 2 m x-step: overshoot / 5 % settle / rise | 3.1 % / 2.7 s / 1.5 s | 4.0 % / 2.4 s / 1.5 s | 2.9 % / 2.3 s / 1.6 s | 3.3 % / 2.2 s / 1.5 s |
-| Hover rotor power | 23.6 W | 24.0 W | 23.7 W | 23.5 W |
+| 2 m x-step: overshoot / 5 % settle / rise | 3.1 % / 2.7 s / 1.5 s | 5.7 % / 6.4 s / 1.5 s | 2.9 % / 2.3 s / 1.6 s | 3.3 % / 2.2 s / 1.5 s |
+| Hover rotor power | 23.6 W | 23.9 W | 23.7 W | 23.5 W |
 | Survey energy (rotor) per area | 6.36 J/m² | 6.46 J/m² | 6.35 J/m² | 6.30 J/m² |
-| Whole flight, electrical / battery share | 5.98 kJ / 17.3 % | 6.09 kJ / 17.6 % | 5.98 kJ / 17.3 % | 5.93 kJ / 17.1 % |
+| Whole flight, electrical / battery share | 5.98 kJ / 17.3 % | 6.08 kJ / 17.6 % | 5.98 kJ / 17.3 % | 5.93 kJ / 17.1 % |
 | Endurance at survey power | 18.2 min | 18.0 min | 18.3 min | 18.4 min |
 
 Survey area 480 m² (30 m × (9.6 m between the outer lanes + 6.43 m swath)). Gazebo ran at a real-time factor of
-0.9 headless (0.8 with the chase camera). The ground-speed peak of 2.1 m/s at t ≈ 10 s is the deliberate raw
-2 m step test, outside the survey.
+0.64 headless over Rejiche Beach (0.9 over the earlier flat beach). The ground-speed peak of 2.1 m/s at t ≈ 10 s is
+the deliberate raw 2 m step test, outside the survey. The calm Gazebo numbers are identical to the earlier
+flat-beach world (the drone never touches the scenery and the controller is deterministic); the wind4 numbers
+differ run to run with the random turbulence (here the step was hit by a gust: 5.7 % / 6.4 s).
+
+**PID upgrades, before vs after** (Gazebo, same mission; "before" = `common.ff = 0, kb = 0, d_tau = 0`):
+
+| | before, calm | after, calm | before, wind4 | after, wind4 |
+|---|---|---|---|---|
+| Distance to the moving path reference, RMS / max | 108.5 / 160.9 cm | 8.3 / 15.5 cm | 108.5 / 162.0 cm | 9.8 / 18.6 cm |
+| 2 m x-step overshoot / 5 % settle | 5.0 % / 2.2 s | 3.1 % / 2.7 s | 6.5 % / not within 8 s | 5.7 % / 6.4 s |
+
+Without feed-forward the D term on the measured velocity (kd 4.5 × 1.5 m/s) pushes against the motion, so the
+drone trails the moving reference by about 1 m and the cross-track error to the legs grows 8× (16.5 / 37.1 cm
+RMS / max calm, 18.8 / 37.9 cm in wind4, against 2.0 / 7.1 and 6.1 / 15.1 cm);
+without back-calculation the integral winds up while the step saturates the 4 m/s² limit, and in wind the drone
+stays about 10 % past the target for the whole 8 s.
 
 Gazebo and the standalone 6-DOF agree within a few cm and a few % on every metric, which cross-checks both
 (the 6-DOF uses the quadratic CFD drag, Gazebo the linearised one). The 6-DOF step test also caught a real
@@ -144,9 +173,9 @@ Figures: `figures/gazebo_path.png` (top view with the camera swath), `gazebo_alt
 `gazebo_tuner_window.png`. Caption and producing command for each: `figures/gazebo_CAPTIONS.md`.
 Drag check: `results/gazebo_wind_check.csv`. Logs: `results/gazebo_mission_log*.csv`, `results/gazebo_sixdof_log*.csv`.
 
-**Video for the pitch:** `media/survey_pitch.mp4` (48 s, 4× speed): chase camera on our drone over the beach,
-nadir camera inset, 3 m/s gusty wind. Made by `tools/make_video.ps1` from the camera frames
-(`run.ps1 -Mission` regenerates it in `out/`). A chase *sensor* is used instead of screen capture: Windows screen
+**Video for the pitch:** `media/survey_pitch.mp4` (48 s, 4× speed): chase camera on our drone over Rejiche Beach,
+nadir camera inset, 4 m/s gusty wind (the wind4 run). Made by `tools/make_video.ps1 -Frames out/frames_wind4` from the
+camera frames (`run.ps1 -Mission` regenerates one in `out/`). A chase *sensor* is used instead of screen capture: Windows screen
 capture of the WSLg Gazebo window records black frames, and the sensor also works headless. Still screenshots of
 the Gazebo and tuner windows use `tools/grab_window.py` inside WSL (X11 `XGetImage` on that one window only).
 
@@ -156,10 +185,11 @@ the Gazebo and tuner windows use `tools/grab_window.py` inside WSL (X11 `XGetIma
 fc/            pure-Python flight core: pid, control, mission (CSV + lawnmower + trajectory), flight (phases),
                wind (CFD drag, gusts, turbulence), sixdof (fallback sim), vehicle (+ vehicle.json)
 controller/    pid_tuner.py (Gazebo bridge + HTTP API :8765), tuner_window.py, wind_viz.py, gains.json (Save gains)
-models/        greenathon_quad (generated SDF + CAD mesh), beach_sand (texture + tiled quad)
+models/        greenathon_quad (generated SDF + CAD mesh), rejiche_beach (export_rejiche.py: meshes, baked textures,
+               parts.json), beach_sand (texture for --world procedural)
 worlds/        beach_survey.sdf (generated)
 missions/      survey.csv
-tools/         derive_airframe, make_sdf, make_mission, run_mission, run_sixdof, mission_metrics, report_figures,
+tools/         derive_airframe, export_rejiche (Blender), make_sdf, make_mission, run_mission, run_sixdof, mission_metrics, report_figures,
                grab_window, make_video.ps1, autotune
 tests/         pytest, no Gazebo needed
 out/           camera frames + videos (not committed)

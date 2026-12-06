@@ -138,3 +138,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+    # exit without interpreter teardown: gz-transport camera callbacks can still fire while Python shuts down,
+    # which aborts the process (pybind11 GIL check) after the mission finished; everything is written by now
+    os._exit(0)
