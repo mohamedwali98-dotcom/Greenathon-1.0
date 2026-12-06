@@ -7,16 +7,16 @@ plus inference latency (ms/img), FPS, parameters, and multi-seed mean +/- std.
 
 Usage examples:
   1) Quick sanity + Stage 1 Baseline (yolo11n-seg, seed 42):
-     python train_family1_yolo11_seg.py --presets baseline --seeds 42 --epochs 80
+     python train/train_family1_yolo11_seg.py --presets baseline --seeds 42 --epochs 80
 
   2) Run Stage 2 controlled ablations (baseline vs cls_boost vs mask_hq vs yolo11s):
-     python train_family1_yolo11_seg.py --presets baseline cls_boost mask_hq yolo11s --seeds 42 --epochs 80
+     python train/train_family1_yolo11_seg.py --presets baseline cls_boost mask_hq yolo11s --seeds 42 --epochs 80
 
   3) Run Stage 3 multi-seed lock on your winning preset (e.g., yolo11s_tuned):
-     python train_family1_yolo11_seg.py --presets yolo11s_tuned --seeds 42 123 2026 --epochs 100
+     python train/train_family1_yolo11_seg.py --presets yolo11s_tuned --seeds 42 123 2026 --epochs 100
 
   4) Optional: Sweep conf/iou thresholds on VALID for a trained checkpoint:
-     python train_family1_yolo11_seg.py --sweep_weights ./runs_family1/F1_yolo11s_tuned_s42/weights/best.pt
+     python train/train_family1_yolo11_seg.py --sweep_weights ./train/runs_family1/F1_yolo11s_tuned_s42/weights/best.pt
 """
 
 import argparse
@@ -72,13 +72,13 @@ BASE_UAV_ARGS = {
 PRESETS = {
     # Stage 1: Clean baseline
     "baseline": {
-        "model": "yolo11n-seg.pt",
+        "model": "train/weights/yolo11n-seg.pt",
         "desc": "YOLO11n-seg clean UAV baseline (default cls=0.5, mask_ratio=4)",
         "overrides": {},
     },
     # Stage 2A: Stronger 7-class classification loss + regularization
     "cls_boost": {
-        "model": "yolo11n-seg.pt",
+        "model": "train/weights/yolo11n-seg.pt",
         "desc": "YOLO11n-seg w/ cls=1.0, weight_decay=0.001, mixup=0.05 (targets class confusion)",
         "overrides": {
             "cls": 1.0,
@@ -88,7 +88,7 @@ PRESETS = {
     },
     # Stage 2B: Higher-res independent instance masks (targets polytrash overlap & tiny litter)
     "mask_hq": {
-        "model": "yolo11n-seg.pt",
+        "model": "train/weights/yolo11n-seg.pt",
         "desc": "YOLO11n-seg w/ overlap_mask=False, mask_ratio=2, cls=0.8 (sharper polytrash masks)",
         "overrides": {
             "cls": 0.8,
@@ -298,7 +298,7 @@ def write_leaderboard(records: list[dict], out_dir: Path):
 # ---------------------------------------------------------------------------
 def main():
     parser = argparse.ArgumentParser(description="Family 1 (YOLO11-seg) Training & Ablation Suite")
-    parser.add_argument("--data", type=Path, default=Path("./p1_prob5_results/dataset_yolo_seg_5D/data.yaml"))
+    parser.add_argument("--data", type=Path, default=Path("./data/balanced_dataset/dataset_yolo_seg_5D/data.yaml"))
     parser.add_argument("--presets", nargs="+", choices=list(PRESETS.keys()), default=["baseline"])
     parser.add_argument("--seeds", nargs="+", type=int, default=[42])
     parser.add_argument("--epochs", type=int, default=80)
@@ -306,7 +306,7 @@ def main():
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--workers", type=int, default=4, help="Keep 2-4 on Windows to prevent RAM spikes")
     parser.add_argument("--device", type=str, default="0" if torch.cuda.is_available() else "cpu")
-    parser.add_argument("--project", type=Path, default=Path("./runs_family1"))
+    parser.add_argument("--project", type=Path, default=Path("./train/runs_family1"))
     parser.add_argument("--sweep_weights", type=Path, default=None, help="Run VALID conf/iou sweep on a checkpoint")
     args = parser.parse_args()
 

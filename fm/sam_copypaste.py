@@ -179,7 +179,7 @@ def main():
     ap.add_argument("--per-class", type=int, default=300)
     ap.add_argument("--gate", type=float, default=0.7)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--sam", default="sam2.1_t.pt")
+    ap.add_argument("--sam", default="fm/weights/sam2.1_t.pt")
     a = ap.parse_args()
     data_yaml = Path(a.data).resolve()
     cfg = yaml.safe_load(data_yaml.read_text())
