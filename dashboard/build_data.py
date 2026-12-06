@@ -83,7 +83,7 @@ def build_mission(world, cfg: MissionConfig, detector, radius: float = 1.5, run:
     s = survey_metrics(log, None, None)
     survey = {k: (None if v != v else v) for k, v in s.items()}  # NaN -> null
     return {
-        "run": run or f"alt{cfg.alt:g}m_x{cfg.n_drones}", "detector": detector_name,
+        "run": run or f"alt{cfg.alt:g}m_x{cfg.n_drones}", "detector": detector_name, "seed": cfg.seed,
         "alt": cfg.alt, "footprint_m": list(footprint_m(cfg.alt, cfg.cam)),
         "world": {"w": w, "h": h, "classes": _canon_classes(world.classes), "image": "data/world.jpg"},
         "frames": frames,

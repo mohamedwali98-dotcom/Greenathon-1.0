@@ -4,6 +4,7 @@ import json
 import os
 import sys
 import threading
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -22,6 +23,10 @@ MAX_BODY = 15 * 1024 * 1024
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
         ".json": "application/json", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
         ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ico": "image/x-icon"}
+
+
+class _Server(ThreadingHTTPServer):
+    allow_reuse_address = False  # on Windows SO_REUSEADDR lets a second instance bind the same port
 
 
 def make_server(port: int, infer: inf.Infer) -> ThreadingHTTPServer:
@@ -95,18 +100,28 @@ def make_server(port: int, infer: inf.Infer) -> ThreadingHTTPServer:
                 return self._send(400, {"error": "undecodable image"})
             if infer.ready.is_set() and infer.error:
                 return self._send(503, {"error": infer.error})
-            res = infer.run(img, model)
+            try:
+                res = infer.run(img, model)
+            except Exception as e:
+                traceback.print_exc()
+                if infer.error:
+                    return self._send(503, {"error": infer.error})
+                return self._send(500, {"error": f"{type(e).__name__}: {e}"})
             if name is not None:
                 res["gt"] = inf.gt_for(name)
             self._send(200, res)
 
-    srv = ThreadingHTTPServer(("127.0.0.1", port), H)
+    srv = _Server(("127.0.0.1", port), H)
     threading.Thread(target=infer.load, daemon=True).start()
     return srv
 
 
 if __name__ == "__main__":
     port = int(os.environ.get("DASH_PORT", 8642))
-    srv = make_server(port, inf.Infer())
+    try:
+        srv = make_server(port, inf.Infer())
+    except OSError:
+        print(f"port {port} is in use; set DASH_PORT to another port", file=sys.stderr)
+        sys.exit(1)
     print(f"http://127.0.0.1:{port}", flush=True)
     srv.serve_forever()

@@ -71,7 +71,8 @@ export function mount(el, ctx) {
     attributionControl: false, maxBounds: L.latLngBounds(bounds).pad(0.3),
   });
   L.imageOverlay(world.image, bounds).addTo(map);
-  map.fitBounds(bounds, { paddingTopLeft: [56, 12], paddingBottomRight: [190, 12] }); // keep the mosaic clear of the panels
+  const FIT_PAD = { paddingTopLeft: [56, 12], paddingBottomRight: [190, 12], animate: false }; // keep the mosaic clear of the panels
+  map.fitBounds(bounds, FIT_PAD);
 
   // Layers (bottom to top).
   const coverage = L.layerGroup().addTo(map);
@@ -202,7 +203,12 @@ export function mount(el, ctx) {
   };
   view = () => lastPose && map.panTo([lastPose.n, lastPose.e], { animate: false });
 
-  ro = new ResizeObserver(() => map && map.invalidateSize());
+  // Refit after a window resize unless the user has panned/zoomed since mount.
+  let touched = false;
+  const userTouch = (e) => { if (!e.target.closest(".leaflet-control") || e.target.closest(".leaflet-control-zoom")) touched = true; };
+  for (const ev of ["pointerdown", "wheel", "keydown"]) map.getContainer().addEventListener(ev, userTouch, { passive: true });
+  const refit = () => map.fitBounds(bounds, FIT_PAD);
+  ro = new ResizeObserver(() => { if (!map) return; map.invalidateSize(); if (!touched) refit(); });
   ro.observe(el.querySelector(".map-wrap"));
 }
 

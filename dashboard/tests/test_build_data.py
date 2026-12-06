@@ -30,4 +30,5 @@ def test_build_mission_shape_mock(tmp_path):
     assert all(d["cls"] in range(n) for f in mission["frames"] for d in f["dets"])
     assert 0 <= mission["match"]["recall"] <= 1
     assert mission["footprint_m"][0] > 0 and mission["alt"] == 5
+    assert mission["seed"] == cfg.seed
     json.dumps(mission)

@@ -5,6 +5,7 @@ import { C } from "../colors.js";
 
 const f = (v, d = 1) => (v == null || Number.isNaN(+v) ? "–" : (+v).toFixed(d));
 const modelLabel = (m) => m.replace("best_", "").replace(".tflite", "");
+const debounce = (fn, ms = 150) => { let t; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; };
 
 // Inline SVG sparkline with a cursor line that tick() moves to the current replay frame.
 function spark(vals, ts, color) {
@@ -35,6 +36,9 @@ export function mount(el, ctx) {
   const sm = results.sim_mission.find((r) => r.run === "alt5m_x1");
   const gz = ["gazebo", "gazebo-wind4"].map((k) => results.gazebo_metrics.find((r) => r.run === k));
   const bench = results.bench_phone;
+  const chk = results.int8_full_check; // same condition as models.js: full-int8 outputs collapse
+  const collapsed = (b) => b.model === "best_int8.tflite" && chk && chk.max_class_score_over_images === 0;
+  const rowLabel = (b) => collapsed(b) ? "int8 full · no detections" : modelLabel(b.model);
   const estW = sm && sm.watts_source === "given";
   const fpsLabel = sm && sm.fps_source === "laptop" ? "laptop FPS" : "FPS";
 
@@ -58,7 +62,7 @@ export function mount(el, ctx) {
           <small class="mono">max ${f(sS.hi, 2)} m/s</small></div><div class="spark-box">${sS.svg}</div></div>
       </div>
       <div class="card"><h2>Survey budget · batch run (alt ${f(sm?.alt_m, 0)} m)</h2>
-        <p class="note">CSV row <span class="mono">${sm?.run}</span> is a batch run (seed 1); the replay on the map is seed 0.</p>
+        <p class="note">CSV row <span class="mono">${sm?.run}</span> is a batch run (seed 1; sim/run_demo.py uses base seed + run index); the replay on the map is seed ${mission.seed}.</p>
         <div class="kv-grid">
           ${kv("FPS needed", f(sm?.fps_needed, 2), "fps")}
           ${kv("FPS achieved", f(sm?.fps_achieved, 1), "fps", "")}
@@ -77,14 +81,19 @@ export function mount(el, ctx) {
       <div class="card"><h2>Phone benchmark <span class="tag measured">MEASURED · phone bench</span></h2>
         <div id="t-fps" class="bar-box"></div>
         <table class="tbl"><thead><tr><th>Model</th><th>Delegate</th><th>Mean ms</th><th>p95 ms</th><th>FPS</th><th>Mem MB</th><th>Size MB</th></tr></thead><tbody>
-        ${bench.map((b) => `<tr><td>${modelLabel(b.model)}</td><td>${b.delegate.toUpperCase()}</td><td class="mono">${f(b.mean_ms, 1)}</td><td class="mono">${f(b.p95_ms, 1)}</td><td class="mono">${f(b.fps, 1)}</td><td class="mono">${f(b.peak_mem_mb, 0)}</td><td class="mono">${f(b.model_mb, 1)}</td></tr>`).join("")}
+        ${bench.map((b) => `<tr${collapsed(b) ? ' class="muted" style="opacity:.55"' : ""}><td>${rowLabel(b)}</td><td>${b.delegate.toUpperCase()}</td><td class="mono">${f(b.mean_ms, 1)}</td><td class="mono">${f(b.p95_ms, 1)}</td><td class="mono">${f(b.fps, 1)}</td><td class="mono">${f(b.peak_mem_mb, 0)}</td><td class="mono">${f(b.model_mb, 1)}</td></tr>`).join("")}
         </tbody></table>
+        ${bench.some(collapsed) ? `<p class="note">Full-int8 latency only; its outputs collapse (mAP ≈ 0) — see Models.</p>` : ""}
       </div>
     </div>`;
 
   const q = (s) => el.querySelector(s);
   const svgs = el.querySelectorAll(".spark");
-  bar(q("#t-fps"), bench.map((b) => ({ name: `${modelLabel(b.model)} · ${b.delegate.toUpperCase()}`, fps: b.fps })), { x: "name", y: "fps", color: C.drone, fmt: (v) => v.toFixed(1) + " fps" });
+  const drawBar = () => bar(q("#t-fps"), bench.map((b) => ({ name: `${rowLabel(b)} · ${b.delegate.toUpperCase()}`, fps: b.fps, dead: collapsed(b) })),
+    { x: "name", y: "fps", color: (r) => (r.dead ? C.muted : C.drone), fmt: (v) => v.toFixed(1) + " fps" });
+  drawBar();
+  ro = new ResizeObserver(debounce(drawBar));
+  ro.observe(q("#t-fps"));
 
   const altEl = q("#t-alt"), spdEl = q("#t-spd");
   el._tick = (st) => {
@@ -96,6 +105,6 @@ export function mount(el, ctx) {
   el._tick({ frameIdx: ctx.stateAt(mission, ctx.clock.t).frameIdx });
 }
 
-let tickRef = null;
+let tickRef = null, ro = null;
 export function tick(st) { tickRef?.(st); }
-export function unmount() { tickRef = null; }
+export function unmount() { tickRef = null; ro?.disconnect(); ro = null; }

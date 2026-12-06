@@ -3,7 +3,7 @@
 import { CLASS_COLORS } from "../colors.js";
 
 const MODELS = ["R4_final", "rayen_f1"];
-const MAX_UPLOAD = 20 * 1024 * 1024;
+const MAX_UPLOAD = 11 * 1024 * 1024; // server limit is 15 MB of JSON; base64 inflates by 4/3;
 
 let abort = null; // set by mount; unmount flips it so late responses are ignored
 
@@ -185,7 +185,7 @@ export function mount(el, ctx) {
   const drop = $("#inf-drop"), file = $("#inf-file");
   function upload(f) {
     if (!f) return;
-    if (f.size > MAX_UPLOAD) { showErr("File is larger than 20 MB."); return; }
+    if (f.size > MAX_UPLOAD) { showErr("File is larger than 11 MB (server limit)."); return; }
     const fr = new FileReader();
     fr.onerror = () => showErr("Could not read the file.");
     fr.onload = () => {

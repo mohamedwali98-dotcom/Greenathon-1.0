@@ -40,7 +40,7 @@ export function mount(el, ctx) {
   const qSplit = R.quant_loss.some((q) => q.split === "test") ? "test" : "val";
   const ql = R.quant_loss.filter((q) => q.split === qSplit);
   const cx = Object.fromEntries(R.model_complexity.map((m) => [m.model, m]));
-  const qRows = ql.map((q) => ({ cells: [esc(q.model), f(q.mask_map50_95 * 100, 2), (q.loss_pt >= 0 ? "" : "+") + f(-q.loss_pt, 2), f(cx[q.model]?.size_mb, 2), f(cx[q.model]?.params / 1e6, 2), f(cx[q.model]?.gflops, 2)] }));
+  const qRows = ql.map((q) => ({ cells: [esc(q.model === "tflite_int8" ? "tflite_int8 (dynamic)" : q.model), f(q.mask_map50_95 * 100, 2), (q.loss_pt >= 0 ? "" : "+") + f(-q.loss_pt, 2), f(cx[q.model]?.size_mb, 2), f(cx[q.model]?.params / 1e6, 2), f(cx[q.model]?.gflops, 2)] }));
 
   const chk = R.int8_full_check;
   const col = (b) => (b.delegate === "gpu" ? C.drone : C.warn);
@@ -76,6 +76,14 @@ export function mount(el, ctx) {
         <p class="note">fp16: ${qSplit} split mask mAP50-95 ${qSplit === "val" ? "(no test-split quantisation run exists)" : ""}, phone mean ms per delegate (cyan GPU, amber CPU). Full-integer int8 is plotted at 0: its output tensor mixes pixel boxes and 0-1 scores under one int8 scale, so no detection survives (int8_full_check, ${chk ? chk.n_images : "–"} val images). Dynamic-range int8 accuracy is in the table only; it has no phone timing.</p></div>
     </div>`;
 
-  bar(el.querySelector("#m-seeds"), seeds.map((s) => ({ name: s.exp, v: s.test_mask_map50_95 })), { x: "name", y: "v", color: (r) => (r.name === FINAL ? C.base : C.drone), fmt: (v) => v.toFixed(2) });
-  scatter(el.querySelector("#m-scatter"), pts, { xLabel: "Phone mean latency (ms)", yLabel: `Mask mAP50-95 % (${qSplit})` });
+  const drawSeeds = () => bar(el.querySelector("#m-seeds"), seeds.map((s) => ({ name: s.exp, v: s.test_mask_map50_95 })), { x: "name", y: "v", color: (r) => (r.name === FINAL ? C.base : C.drone), fmt: (v) => v.toFixed(2) });
+  const drawScatter = () => scatter(el.querySelector("#m-scatter"), pts, { xLabel: "Phone mean latency (ms)", yLabel: `Mask mAP50-95 % (${qSplit})` });
+  const redraw = () => { drawSeeds(); drawScatter(); };
+  redraw();
+  let t;
+  ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(redraw, 150); });
+  ro.observe(el.querySelector("#m-scatter"));
 }
+
+let ro = null;
+export function unmount() { ro?.disconnect(); ro = null; }

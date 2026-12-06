@@ -1,5 +1,5 @@
 // Mission report page: post-mission litter report. Two data sources are kept apart and labelled:
-//  - "this replay (seed 0)": mission.json (map, ground truth, TP/FP/FN)
+//  - "this replay (seed from mission.seed)": mission.json (map, ground truth, TP/FP/FN)
 //  - "batch run": results.json sim_mission / sim_zone_density / llm_priority
 import { line } from "../charts.js";
 import { CLASS_COLORS, C } from "../colors.js";
@@ -13,7 +13,7 @@ const VIEWS = [["labelled", "Labelled"], ["heat", "Heatmap"], ["zones", "Zones"]
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const f = (v, d = 1) => (v == null || Number.isNaN(+v) ? "–" : (+v).toFixed(d));
 const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, "0") + ":" + s.toFixed(1).padStart(4, "0"); };
-const TAG_REPLAY = `<span class="tag replay">THIS REPLAY · SEED 0</span>`;
+const tagReplay = (m) => `<span class="tag replay">THIS REPLAY · SEED ${m.seed}</span>`;
 const TAG_BATCH = `<span class="tag batch">BATCH RUN</span>`;
 
 // Greedy one-to-one matching, same class, nearest first, within RADIUS_M (port of match_to_truth).
@@ -79,7 +79,7 @@ export function mount(el, ctx) {
   }
   const clsBlock = b5
     ? `${table(["Class", "GT", "Predicted", "GT scale", "Predicted scale"], clsRows)}
-          <p class="note">Batch run ${BATCH_RUN} (seed 1), not the replay above. Bars share one scale (max ${bmax} items).</p>`
+          <p class="note">Batch run ${BATCH_RUN} (seed 1; sim/run_demo.py uses base seed + run index), not the replay above. Bars share one scale (max ${bmax} items).</p>`
     : `<p class="note">No batch data (run ${BATCH_RUN} missing from sim_mission).</p>`;
 
   const altRows = ALT_RUNS.map((k) => sim[k]).filter(Boolean).map((r) => ({ run: r.run, cells: [
@@ -105,7 +105,7 @@ export function mount(el, ctx) {
         <p>Run <span class="mono">${esc(mission.run)}</span> · ${mission.alt} m AGL · ${world.w} × ${world.h} m beach</p></div>
       <div class="rp-banner" id="rp-banner"></div>
       <div class="card rp-mapcard">
-        <h2>Litter map ${TAG_REPLAY} <span class="rp-count mono" id="rp-count"></span></h2>
+        <h2>Litter map ${tagReplay(mission)} <span class="rp-count mono" id="rp-count"></span></h2>
         <div class="rp-tools">
           <div class="tl-speed" id="rp-views">${VIEWS.map(([k, l]) => `<button data-view="${k}">${l}</button>`).join("")}</div>
           <div class="rp-chips" id="rp-chips">${names.map((n, c) =>
@@ -182,7 +182,7 @@ export function mount(el, ctx) {
         }));
       });
       vis.forEach((c) => layer.addLayer(dot(c, 2.5)));
-      legend = `Shade = predicted items per 100 m² in this replay (seed 0) for the selected classes; zones split along East, ${f(zoneW, 1)} m each.`;
+      legend = `Shade = predicted items per 100 m² in this replay (seed ${mission.seed}) for the selected classes; zones split along East, ${f(zoneW, 1)} m each.`;
     }
     if (showGt) {
       let fn = 0;
@@ -232,7 +232,16 @@ export function mount(el, ctx) {
   ], { xLabel: "Altitude (m)", yLabel: "%" });
   drawAlt();
 
-  ro = new ResizeObserver(() => map && map.invalidateSize());
+  // Refit after a window resize unless the user has panned/zoomed since mount; charts redraw (debounced).
+  let touched = false, tm;
+  const userTouch = (e) => { if (!e.target.closest(".leaflet-control") || e.target.closest(".leaflet-control-zoom")) touched = true; };
+  for (const ev of ["pointerdown", "wheel", "keydown"]) map.getContainer().addEventListener(ev, userTouch, { passive: true });
+  ro = new ResizeObserver(() => {
+    if (!map) return;
+    map.invalidateSize();
+    if (!touched) map.fitBounds(bounds, { animate: false });
+    clearTimeout(tm); tm = setTimeout(drawAlt, 150);
+  });
   ro.observe(el.querySelector(".rp-mapwrap"));
 
   // ---- Banner ----

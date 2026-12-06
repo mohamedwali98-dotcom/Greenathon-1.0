@@ -127,3 +127,17 @@ def test_model_load_failure_reports_error_and_503():
         assert code == 503 and r["error"]
     finally:
         srv.shutdown()
+
+
+def test_second_server_on_same_port_fails(base):
+    port = int(base.rsplit(":", 1)[1])
+    with pytest.raises(OSError):
+        make_server(port, Infer())
+
+
+def test_infer_exception_returns_500(base, monkeypatch):
+    def boom(self, img, model):
+        raise ValueError("boom")
+    monkeypatch.setattr(Infer, "run", boom)
+    status, body = post(base + "/api/infer", {"model": "R4_final", "image": json.loads(get(base + "/api/images")[1])[0]["name"]})
+    assert status == 500 and "boom" in body["error"]
