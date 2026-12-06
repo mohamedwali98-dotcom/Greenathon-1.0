@@ -1,6 +1,7 @@
 """Live model inference + ground truth for the jury dashboard."""
 import json
 import threading
+import traceback
 import time
 from pathlib import Path
 
@@ -53,25 +54,36 @@ def gt_for(name: str, coco: dict | None = None) -> list[dict]:
 
 
 class Infer:
-    def __init__(self):
+    def __init__(self, models: dict | None = None):
+        self.paths = models or MODELS
+        self.error = None
         self._models = {}
         self.ready = threading.Event()
         self._lock = threading.Lock()
 
     @property
     def models(self) -> list[str]:
-        return list(MODELS)
+        return list(self.paths)
 
     def load(self, names=None):
-        from ultralytics import YOLO
-        for n in names or MODELS:
-            m = YOLO(str(ROOT / MODELS[n]))
-            m.cmap = {k: _match(v) for k, v in m.names.items()}
-            self._models[n] = m
+        try:
+            from ultralytics import YOLO
+            for n in names or self.paths:
+                w = ROOT / self.paths[n]
+                if not w.is_file():
+                    raise FileNotFoundError(f"weights not found: {self.paths[n]}")
+                m = YOLO(str(w))
+                m.cmap = {k: _match(v) for k, v in m.names.items()}
+                self._models[n] = m
+        except Exception as e:
+            traceback.print_exc()
+            self.error = f"{type(e).__name__}: {e}"
         self.ready.set()
 
     def run(self, img: np.ndarray, model: str) -> dict:
         self.ready.wait()
+        if self.error:
+            raise RuntimeError(self.error)
         m = self._models[model]
         h, w = img.shape[:2]
         with self._lock:

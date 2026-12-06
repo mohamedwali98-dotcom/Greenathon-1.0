@@ -44,7 +44,8 @@ def make_server(port: int, infer: inf.Infer) -> ThreadingHTTPServer:
         def do_GET(self):
             path = self.path.split("?")[0]
             if path == "/api/health":
-                return self._send(200, {"ready": infer.ready.is_set(), "models": infer.models})
+                return self._send(200, {"ready": infer.ready.is_set() and not infer.error,
+                                      "models": infer.models, **({"error": infer.error} if infer.error else {})})
             if path == "/api/images":
                 return self._send(200, [{"name": n, "url": "/img/" + n} for n in names])
             if path.startswith("/img/"):
@@ -62,29 +63,38 @@ def make_server(port: int, infer: inf.Infer) -> ThreadingHTTPServer:
         def do_POST(self):
             if self.path.split("?")[0] != "/api/infer":
                 return self._send(404, {"error": "not found"})
-            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                n = -1
+            if n < 0:
+                return self._send(400, {"error": "bad content-length"})
             if n > MAX_BODY:
                 return self._send(413, {"error": "body too large"})
             try:
                 req = json.loads(self.rfile.read(n) or b"{}")
             except ValueError:
                 return self._send(400, {"error": "bad json"})
+            if not isinstance(req, dict):
+                return self._send(400, {"error": "body must be an object"})
             model = req.get("model")
-            if model not in inf.MODELS:
+            if not isinstance(model, str) or model not in infer.paths:
                 return self._send(400, {"error": "unknown model"})
             name = req.get("image")
             if name is not None:
-                if name not in nameset:
+                if not isinstance(name, str) or name not in nameset:
                     return self._send(400, {"error": "unknown image"})
                 img = cv2.imread(str(inf.TEST_DIR / name))
             else:
                 try:
-                    raw = base64.b64decode(req["upload"].split(",", 1)[-1], validate=True)
+                    raw = base64.b64decode(str(req["upload"]).split(",", 1)[-1], validate=True)
                     img = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
                 except Exception:
                     img = None
             if img is None:
                 return self._send(400, {"error": "undecodable image"})
+            if infer.ready.is_set() and infer.error:
+                return self._send(503, {"error": infer.error})
             res = infer.run(img, model)
             if name is not None:
                 res["gt"] = inf.gt_for(name)

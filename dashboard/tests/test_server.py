@@ -82,3 +82,48 @@ def test_bad_upload(base):
 
 def test_unknown_model(base):
     assert post(base + "/api/infer", {"image": "x.jpg", "model": "nope"})[0] == 400
+
+
+def test_malformed_requests_get_400(base):
+    assert post(base + "/api/infer", ["x"])[0] == 400
+    assert post(base + "/api/infer", {"image": ["a"], "model": "R4_final"})[0] == 400
+    assert post(base + "/api/infer", {"image": "x.jpg", "model": {"a": 1}})[0] == 400
+    assert get(base + "/api/health")[0] == 200  # still serving
+
+
+def test_bad_content_length_400(base):
+    import http.client
+    c = http.client.HTTPConnection(base.split("//")[1])
+    c.putrequest("POST", "/api/infer")
+    c.putheader("Content-Length", "-5")
+    c.endheaders()
+    assert c.getresponse().status == 400
+
+
+def test_oversized_body_413(base):
+    import http.client
+    c = http.client.HTTPConnection(base.split("//")[1])
+    c.putrequest("POST", "/api/infer")
+    c.putheader("Content-Length", str(16 * 1024 * 1024))
+    c.endheaders()
+    assert c.getresponse().status == 413
+    assert get(base + "/api/health")[0] == 200
+
+
+def test_model_load_failure_reports_error_and_503():
+    srv = make_server(0, Infer({"bad": "does/not/exist.pt"}))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}"
+    try:
+        t0 = time.time()
+        while time.time() - t0 < 10:
+            h = json.loads(get(url + "/api/health")[1])
+            if h.get("error"):
+                break
+            time.sleep(0.1)
+        assert h["ready"] is False and h["error"]
+        name = json.loads(get(url + "/api/images")[1])[0]["name"]
+        code, r = post(url + "/api/infer", {"image": name, "model": "bad"})
+        assert code == 503 and r["error"]
+    finally:
+        srv.shutdown()
